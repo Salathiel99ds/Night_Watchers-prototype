@@ -231,11 +231,11 @@ Parte da história original precisou ser condensada ou adaptada, buscando preser
 
 | Integrante | Responsabilidades |
 | :--- | :--- |
-| **José Salathiel** | Idealização do projeto, desenvolvimento da narrativa, estrutura principal do código, construção dos cenários, colisões, transições, coletáveis e resolução de problemas durante a integração. |
-| **João Marcelo** | Desenvolvimento do código, correção de erros, implementação da tela de derrota, auxílio na documentação e preparação da apresentação. |
-| **Francisco Gabriel** | Criação e integração das sprites, movimentação direcional, recursos gráficos, fontes, ajustes nas interfaces e organização dos arquivos de imagem. |
-| **João Moinhos** | Desenvolvimento do código, criação e integração do menu inicial, tutorial, tela de derrota, produção de sprites e correção de falhas. |
-| **Rafael Ferreira** | Desenvolvimento do código, implementação dos recursos sonoros, criação da interface de vitória, integração da tela de conclusão, documentação e preparação da apresentação. |
+| **José Salathiel (jsma)** | Idealização do projeto, desenvolvimento da narrativa, estrutura principal do código, construção dos cenários, colisões, transições, coletáveis e resolução de problemas durante a integração. |
+| **João Marcelo (jmfs3)** | Desenvolvimento do código, correção de erros, implementação da tela de derrota, auxílio na documentação e preparação da apresentação. |
+| **Francisco Gabriel (fgbg)** | Criação e integração das sprites, movimentação direcional, recursos gráficos, fontes, ajustes nas interfaces e organização dos arquivos de imagem. |
+| **João Moinhos (jamm)** | Desenvolvimento do código, criação e integração do menu inicial, tutorial, tela de derrota, produção de sprites e correção de falhas. |
+| **Rafael Ferreira (rfmm)** | Desenvolvimento do código, implementação dos recursos sonoros, criação da interface de vitória, integração da tela de conclusão, documentação e preparação da apresentação. |
 
 Além das responsabilidades individuais, os integrantes colaboraram na correção de erros, nos testes e na integração das diferentes partes do jogo.
 
