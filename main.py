@@ -54,6 +54,31 @@ class Jogo:
         self.mostrar_smartphone_ate = 0
         self.fonte_smartphone = pygame.font.SysFont("Arial", 22)
 
+        # contador de itens
+        self.itens_coletados = []
+        self.total_itens = 3
+        self.fonte_itens = pygame.font.SysFont("Arial", 18)
+
+
+    def reiniciar_partida(self):
+        self.jogador = Jogador(464, 254)
+        self.mapa = Mapa()
+        self.obstaculos = self.mapa.obstaculos
+
+        self.tem_cracha = False
+        self.tem_jornal = False
+        self.smartphone_lido = False
+
+        self.itens_coletados = []
+        self.mostrar_jornal_ate = 0
+        self.mostrar_smartphone_ate = 0
+
+        self.cutscene_grad05 = CutsceneGrad05()
+        self.cutscene_grad05_iniciada = False
+
+        self.marco_zero = MarcoZero(self.tela)
+
+        self.estado = "inicio"
 
     def executar(self):
         while self.rodando:
@@ -90,7 +115,7 @@ class Jogo:
                         acao = self.tela_morte.processar_evento(evento)
 
                         if acao == "reiniciar":
-                            self.estado = "inicio"
+                            self.reiniciar_partida()
                         elif acao == "sair":
                             self.rodando = False
 
@@ -98,7 +123,7 @@ class Jogo:
                         acao = self.tela_vitoria.processar_evento(evento)
 
                         if acao == "reiniciar":
-                            self.estado = "inicio"
+                            self.reiniciar_partida()
                         elif acao == "sair":
                             self.rodando = False
 
@@ -121,6 +146,7 @@ class Jogo:
 
                             if jogador_rect.colliderect(area_interacao):
                                 self.smartphone_lido = True
+                                self.itens_coletados.append(("Smartphone", (35, 40, 55), self.smartphone))
                                 self.mostrar_smartphone_ate = pygame.time.get_ticks() + 12000
 
             if self.estado == "menu":
@@ -159,11 +185,13 @@ class Jogo:
 
                    if jogador_rect.colliderect(self.cracha):
                         self.tem_cracha = True
+                        self.itens_coletados.append(("Crachá", (255, 215, 0), self.cracha))
 
                 # personagem coleta jornal
                 if self.mapa.nome == "hall_cin" and not self.tem_jornal:
                     if jogador_rect.colliderect(self.jornal):
                         self.tem_jornal = True
+                        self.itens_coletados.append(("Jornal", (235, 235, 235), self.jornal))
                         self.mostrar_jornal_ate = pygame.time.get_ticks() + 10000
 
                 # transição de mapas
@@ -320,6 +348,31 @@ class Jogo:
 
                 self.tela.blit(titulo, (300, 230))
                 self.jogador.desenhar(self.tela)
+
+                 # contador de itens coletados
+                pygame.draw.rect(
+                    self.tela,
+                    (30, 30, 40),
+                    (12, 10, 190, 44 + len(self.itens_coletados) * 34),
+                    border_radius=10
+                )
+                
+                contador = self.fonte_itens.render(
+                    f"Itens: {len(self.itens_coletados)}/{self.total_itens}", 
+                    True, (255, 215, 0)
+                )
+                self.tela.blit(contador, (26, 20))
+                
+                for i in range(len(self.itens_coletados)):
+                    nome, cor, item = self.itens_coletados[i]
+                
+                    icone = pygame.Rect(0, 0, item.width, item.height)
+                    icone.center = (42, 64 + i * 34)
+                    pygame.draw.rect(self.tela, cor, icone, border_radius=3)
+                    pygame.draw.rect(self.tela, (235, 235, 235), icone, 1, border_radius=3)
+                
+                    texto = self.fonte_itens.render(nome, True, (240, 240, 240))
+                    self.tela.blit(texto, (66, 64 + i * 34 - texto.get_height() // 2))
 
                 # textos do jornal
                 if pygame.time.get_ticks() < self.mostrar_jornal_ate:
