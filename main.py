@@ -98,6 +98,9 @@ class Jogo:
                     elif acao == "sair":
                         self.rodando = False
 
+                elif self.estado == "marco_zero":
+                    self.marco_zero.processar_evento(evento)
+
                 elif self.estado == "cutscene_grad05":
                     self.cutscene_grad05.processar_evento(evento)
 

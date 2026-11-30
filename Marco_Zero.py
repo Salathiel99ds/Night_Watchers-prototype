@@ -21,14 +21,18 @@ class MarcoZero:
 
         self.fonte_hud = pygame.font.Font(None, 26)
 
-        # Ataque: Sign
-        self.dano_sign = 20
-        self.alcance_sign = 65
-        self.tempo_ataque = 0
-        self.intervalo_ataque = 0.6
+        # Sistema de comabate
+        self.defendendo = False
+        self.recarga_sign = 0
+        self.mostrar_golpe_ate = 0
+        self.angulo_golpe = 0
+        self.levi_atigindo_ate = 0
+        self.flagelo_atingido_ate = 0
         
     def atualizar(self, dt):
         teclas = pygame.key.get_pressed()
+        self.recarga_sign = max(self.recarga_sign - dt, 0)
+        self.defendendo = teclas[pygame.K_k]
 
         self.jogador.atualizar(teclas, dt, self.obstaculos)
         self.jogador.limitar_na_tela(*self.tela.get_size())
@@ -38,6 +42,36 @@ class MarcoZero:
             self.jogador.posicao.y
         )
 
+    def processar_evento(self, evento):
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_j:
+                self.usar_sign()
+
+    def centro_jogador(self):
+        return self.jogador.posicao + pygame.Vector2(16, 16)
+    
+    def centro_inimigo(self):
+        return pygame.Vector2(self.flagelo.center)
+    
+    def direcao_inimigo(self):
+        direcao = self.centro_inimigo() - self.centro_jogador()
+
+        if direcao.length_squared() == 0:
+            return pygame.Vector2(1, 0)
+
+        return direcao.normalize()
+
+    def usar_sign(self):
+        if self.recarga_sign > 0 or self.defendendo:
+            return
+
+        self.recarga_sign = 0.4
+        self.angulo_golpe = 0
+        self.mostrar_golpe_ate = pygame.time.get_ticks() + 120
+
+        if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
+            self.vida_flagelo = max(self.vida_flagelo - 8, 40)
+            self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
 
     def desenhar(self):
         largura, altura = self.tela.get_size()
@@ -597,6 +631,30 @@ class MarcoZero:
         nome_flagelo = self.fonte_hud.render(
                 "Flagelo Fulgurante", True, (230, 230, 230)
         )
+
+        # Efeito visual (sign)
+        agora = pygame.time.get_ticks()
+
+        if agora < self.mostrar_golpe_ate:
+            direcao = self.direcao_inimigo().rotate(self.angulo_golpe)
+            inicio = self.centro_jogador() + direcao * 18
+            fim = self.centro_jogador() + direcao * 70
+
+            pygame.draw.line(
+                self.tela,
+                (255, 255, 255),
+                inicio,
+                fim,
+                5
+            )
+
+            # Flagelo atingido
+            if agora < self.flagelo_atingido_ate:
+                pygame.draw.rect(
+                    self.tela,
+                    (255, 255, 255),
+                    self.flagelo
+                )
         
         self.tela.blit(nome_levi, (20, 35))
         self.tela.blit(nome_flagelo, (largura - 220, 35))
