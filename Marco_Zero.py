@@ -1,12 +1,43 @@
 import pygame
+from personagens.jogador import Jogador
 
 class MarcoZero:
     def __init__(self, tela):
         self.tela = tela
         self.fonte = pygame.font.Font(None, 48)
 
+        # Levi
+        self.jogador = Jogador(200, 350)
+        self.jogador.direcao = "direita"
+        self.obstaculos = []
+
+        # Flagelo Fulgurante
+        self.flagelo = pygame.Rect(730, 350, 40, 40)
+        self.cor_flagelo = (150, 30, 40)
+
+        # Status
+        self.vida_flagelo = 100
+        self.vida_levi = 100
+
+        self.fonte_hud = pygame.font.Font(None, 26)
+
+        # Ataque: Sign
+        self.dano_sign = 20
+        self.alcance_sign = 65
+        self.tempo_ataque = 0
+        self.intervalo_ataque = 0.6
+        
     def atualizar(self, dt):
-        pass
+        teclas = pygame.key.get_pressed()
+
+        self.jogador.atualizar(teclas, dt, self.obstaculos)
+        self.jogador.limitar_na_tela(*self.tela.get_size())
+
+        self.jogador.posicao.y = max(
+            self.tela.get_height() * 0.36,
+            self.jogador.posicao.y
+        )
+
 
     def desenhar(self):
         largura, altura = self.tela.get_size()
@@ -537,5 +568,38 @@ class MarcoZero:
         )
 
         self.tela.blit(titulo, posicao)
+
+        self.jogador.desenhar(self.tela)
+        pygame.draw.rect(
+            self.tela,
+            self.cor_flagelo,
+            self.flagelo
+        )
+
+        # Barra de vida do Levi
+        pygame.draw.rect(self.tela, (45, 45, 45),
+                    (20, 60, 200, 18))
+        pygame.draw.rect(self.tela, (50, 160, 80),
+                    (20, 60, self.vida_levi * 2, 18))
+        
+        # Barra de vida do Flagelo
+        pygame.draw.rect(self.tela, (45, 45, 45),
+                    (largura - 220, 60, 200, 18))
+        pygame.draw.rect(self.tela, (180, 35, 45),
+                (largura - 220, 60,
+                self.vida_flagelo * 2, 18))
+        
+        # Identificação dos personagens
+        nome_levi = self.fonte_hud.render(
+                "Levi", True, (230, 230, 230)
+        )
+        
+        nome_flagelo = self.fonte_hud.render(
+                "Flagelo Fulgurante", True, (230, 230, 230)
+        )
+        
+        self.tela.blit(nome_levi, (20, 35))
+        self.tela.blit(nome_flagelo, (largura - 220, 35))
+        
 
 
