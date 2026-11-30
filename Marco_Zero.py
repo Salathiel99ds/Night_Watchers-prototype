@@ -28,27 +28,31 @@ class MarcoZero:
         )
 
         # Pavimentação do MZ
-        inicio_piso = int(altura * 0.30) + 15
-        tamanho_lajota = 60
-        cor_linhas = (130, 106, 79)
+        inicio_piso = int(altura * 0.36)
+        cor_pavimento = (115, 80, 65)
 
         # Linhas horizontais
-        for y in range(inicio_piso, altura, tamanho_lajota):
+        for y in range(inicio_piso, altura, 32):
             pygame.draw.line(
                 self.tela,
-                cor_linhas,
+                cor_pavimento,
                 (0, y),
                 (largura, y),
                 1
             )
 
         # Linhas verticais
-        for x in range(0, largura, tamanho_lajota):
-            pygame.draw.line(
+        for y in range(inicio_piso, altura, 32):
+            deslocamento = 0
+            if ((y - inicio_piso) // 32) % 2 ==1:
+                deslocamento = 32
+
+            for x in range(deslocamento, largura, 64):
+                pygame.draw.line(
                 self.tela,
-                cor_linhas,
-                (x, inicio_piso),
-                (x, altura),
+                cor_pavimento,
+                (x, y),
+                (x, min(y + 32, altura)),
                 1
             )
 
@@ -414,7 +418,54 @@ class MarcoZero:
             )
 
             # Tronco
-            
+            pygame.draw.line(
+                self.tela,
+                (105, 78, 53),
+                (px, py),
+                (px - 12, py - 105),
+                12
+            )
+
+            pygame.draw.line(
+                self.tela,
+                (145, 112, 75),
+                (px + 2, py),
+                (px - 10, py - 105),
+                4
+            )
+
+            # Folhas das palmeiras
+            fx = px - 12
+            fy = py - 105
+
+            folhas = [
+                [(-65, 18), (-45, -12), (-20, -18)],
+                [(-48, -30), (-25, -38), (-10, -15)],
+                [(-10, -55), (5, -35), (12, -12)],
+                [(45, -35), (30, -40), (15, -15)],
+                [(65, 12), (48, -15), (25, -18)],
+                [(42, 40), (35, 10), (15, 2)],
+                [(-40, 38), (-35, 10), (-15, 2)]
+            ]
+
+            for folha in folhas:
+                pygame.draw.polygon(
+                    self.tela,
+                    (40, 85, 55),
+                    [(fx, fy)] + [
+                        (fx + x, fy + y)
+                        for x,y in folha
+                    ]
+                )
+
+            # Centro da copa
+            pygame.draw.circle(
+                self.tela,
+                (55, 100, 60),
+                (fx, fy),
+                8
+            )
+        
         # Rosa dos ventos
         cx = largura // 2
         cy = int(altura * 0.66)
