@@ -1,5 +1,6 @@
 # Bibliotecas Pygame para Night Watchers
 import pygame 
+import os
 from game_over import TelaMorte
 from tela_vitoria import TelaVitoria 
 from tela_tutorial import TelaTutorial
@@ -58,6 +59,13 @@ class Jogo:
         self.itens_coletados = []
         self.total_itens = 3
         self.fonte_itens = pygame.font.SysFont("Arial", 18)
+
+        self.imagens_itens = {}
+        for nome, arquivo in (("Crachá", "cracha"), ("Jornal", "jornal"), ("Smartphone", "smartphone")):
+            caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "assets", "imagens", "coletaveis", f"{arquivo}.png")
+            if os.path.exists(caminho):
+                self.imagens_itens[nome] = pygame.image.load(caminho).convert_alpha()
 
 
     def reiniciar_partida(self):
@@ -325,25 +333,37 @@ class Jogo:
 
                 # Desenho do coletável
                 if self.mapa.nome == "exterior_cin" and not self.tem_cracha:
-                    pygame.draw.rect(
-                        self.tela,
-                        (255, 215, 0),
-                        self.cracha
-                    )
+                    if "Crachá" in self.imagens_itens:
+                        imagem = self.imagens_itens["Crachá"]
+                        self.tela.blit(imagem, imagem.get_rect(center=self.cracha.center))
+                    else:
+                        pygame.draw.rect(
+                            self.tela,
+                            (255, 215, 0),
+                            self.cracha
+                        )
 
                 if self.mapa.nome == "hall_cin" and not self.tem_jornal:
-                    pygame.draw.rect(
-                        self.tela,
-                        (235, 235, 235),
-                        self.jornal
-                    )
+                    if "Jornal" in self.imagens_itens:
+                        imagem = self.imagens_itens["Jornal"]
+                        self.tela.blit(imagem, imagem.get_rect(center=self.jornal.center))
+                    else:
+                        pygame.draw.rect(
+                            self.tela,
+                            (235, 235, 235),
+                            self.jornal
+                        )
 
                 if self.mapa.nome == "jardim_interno" and not self.smartphone_lido:
-                    pygame.draw.rect(
-                        self.tela, (35, 40, 55),
-                        self.smartphone,
-                        border_radius=4
-                    )
+                    if "Smartphone" in self.imagens_itens:
+                        imagem = self.imagens_itens["Smartphone"]
+                        self.tela.blit(imagem, imagem.get_rect(center=self.smartphone.center))
+                    else:
+                        pygame.draw.rect(
+                            self.tela, (35, 40, 55),
+                            self.smartphone,
+                            border_radius=4
+                        )
 
                 titulo = self.fonte.render(
                     "NIGHT WATCHERS", True, (235, 235, 235)
@@ -371,8 +391,12 @@ class Jogo:
                 
                     icone = pygame.Rect(0, 0, item.width, item.height)
                     icone.center = (42, 64 + i * 34)
-                    pygame.draw.rect(self.tela, cor, icone, border_radius=3)
-                    pygame.draw.rect(self.tela, (235, 235, 235), icone, 1, border_radius=3)
+                    if nome in self.imagens_itens:
+                        imagem = self.imagens_itens[nome]
+                        self.tela.blit(imagem, imagem.get_rect(center=icone.center))
+                    else:
+                        pygame.draw.rect(self.tela, cor, icone, border_radius=3)
+                        pygame.draw.rect(self.tela, (235, 235, 235), icone, 1, border_radius=3)
                 
                     texto = self.fonte_itens.render(nome, True, (240, 240, 240))
                     self.tela.blit(texto, (66, 64 + i * 34 - texto.get_height() // 2))

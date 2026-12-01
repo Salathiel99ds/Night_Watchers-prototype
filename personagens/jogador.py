@@ -1,10 +1,33 @@
-import os  
+import os
 import pygame
 
 
 PASTA_SPRITES = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                              "assets", "imagens", "personagens", "levi", "parado")
+
+
+PASTA_ANDANDO = os.path.join(os.path.dirname(PASTA_SPRITES), "andando")
+
+
+DIRECOES = ("baixo", "cima", "esquerda", "direita",
+            "baixo_esquerda", "baixo_direita", "cima_esquerda", "cima_direita")
+
+PASTAS_DIRECAO = {
+    "baixo": "sul", "cima": "norte", "direita": "leste", "esquerda": "oeste",
+    "baixo_direita": "sudeste", "baixo_esquerda": "sudoeste",
+    "cima_direita": "nordeste", "cima_esquerda": "noroeste",
+}
+
+TEMPO_QUADRO = 0.10
+
+PASTA_CORRENDO = os.path.join(os.path.dirname(PASTA_SPRITES), "correndo")
+TEMPO_QUADRO_CORRENDO = 0.07
+MULTIPLICADOR_CORRIDA = 1.6
+TEMPO_PARA_CORRER = 1.0
+INTERVALO_DUPLO_CLIQUE = 0.3
+TECLAS_MOVIMENTO = (pygame.K_w, pygame.K_UP, pygame.K_s, pygame.K_DOWN,
+                    pygame.K_a, pygame.K_LEFT, pygame.K_d, pygame.K_RIGHT)
 
 class Jogador:
     def __init__(self, x, y):
@@ -15,10 +38,43 @@ class Jogador:
 
         self.direcao = "baixo"
         self.sprites = {}
-        for direcao in ("baixo", "cima", "esquerda", "direita"):
-            caminho = os.path.join(PASTA_SPRITES, f"{direcao}.png")
+        for direcao in DIRECOES:
+            caminho = os.path.join(PASTA_SPRITES, PASTAS_DIRECAO[direcao], "0.png")
             if os.path.exists(caminho):
                 self.sprites[direcao] = pygame.image.load(caminho).convert_alpha()
+
+        self.sprites_andando = {}
+        for direcao in DIRECOES:
+            quadros = []
+            while True:
+                caminho = os.path.join(PASTA_ANDANDO, PASTAS_DIRECAO[direcao], f"{len(quadros)}.png")
+                if not os.path.exists(caminho):
+                    break
+                quadros.append(pygame.image.load(caminho).convert_alpha())
+            if quadros:
+                self.sprites_andando[direcao] = quadros
+
+        self.andando = False
+        self.tempo_andando = 0.0
+
+        self.sprites_correndo = {}
+        for direcao in DIRECOES:
+            quadros = []
+            while True:
+                caminho = os.path.join(PASTA_CORRENDO, PASTAS_DIRECAO[direcao], f"{len(quadros)}.png")
+                if not os.path.exists(caminho):
+                    break
+                quadros.append(pygame.image.load(caminho).convert_alpha())
+            if quadros:
+                self.sprites_correndo[direcao] = quadros
+
+        self.correndo = False
+        self.relogio_interno = 0.0
+        self.ultimo_toque = {}
+        self.teclas_anteriores = set()
+
+        self.sombra = pygame.Surface((30, 10), pygame.SRCALPHA)
+        pygame.draw.ellipse(self.sombra, (0, 0, 0, 70), self.sombra.get_rect())
 
     def atualizar(self, teclas, dt, obstaculos):
         movimento = pygame.Vector2(0, 0)
@@ -35,19 +91,43 @@ class Jogador:
         if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
             movimento.x += 1
 
-        if movimento.x > 0:
-            self.direcao = "direita"
-        elif movimento.x < 0:
-            self.direcao = "esquerda"
-        elif movimento.y < 0:
-            self.direcao = "cima"
-        elif movimento.y > 0:
-            self.direcao = "baixo"
+        vertical = "cima" if movimento.y < 0 else "baixo" if movimento.y > 0 else ""
+        horizontal = "esquerda" if movimento.x < 0 else "direita" if movimento.x > 0 else ""
+
+        if vertical and horizontal and f"{vertical}_{horizontal}" in self.sprites:
+            self.direcao = f"{vertical}_{horizontal}"
+        elif horizontal:
+            self.direcao = horizontal
+        elif vertical:
+            self.direcao = vertical
+
+        self.andando = movimento.length_squared() > 0
+        if self.andando:
+            self.tempo_andando += dt
+        else:
+            self.tempo_andando = 0.0
+
+        self.relogio_interno += dt
+        teclas_apertadas = {tecla for tecla in TECLAS_MOVIMENTO if teclas[tecla]}
+
+        for tecla in teclas_apertadas - self.teclas_anteriores:
+            if self.relogio_interno - self.ultimo_toque.get(tecla, -10) <= INTERVALO_DUPLO_CLIQUE:
+                self.correndo = True
+            self.ultimo_toque[tecla] = self.relogio_interno
+
+        if not self.andando:
+            self.correndo = False
+        elif self.tempo_andando >= TEMPO_PARA_CORRER:
+            self.correndo = True
+
+        self.teclas_anteriores = teclas_apertadas
 
         if movimento.length_squared() > 0:
             movimento = movimento.normalize()
 
         deslocamento = movimento * self.velocidade * dt
+        if self.correndo:
+            deslocamento *= MULTIPLICADOR_CORRIDA
 
         retangulo = pygame.Rect(
             round(self.posicao.x),
@@ -98,7 +178,26 @@ class Jogador:
         )
 
         imagem = self.sprites.get(self.direcao)
+        deslocamento_y = 0
+
+        if self.andando:
+            quadros = self.sprites_andando.get(self.direcao)
+            numero_quadro = int(self.tempo_andando / TEMPO_QUADRO)
+
+            if self.correndo and self.direcao in self.sprites_correndo:
+                quadros = self.sprites_correndo[self.direcao]
+                numero_quadro = int(self.tempo_andando / TEMPO_QUADRO_CORRENDO)
+
+            if quadros:
+                imagem = quadros[numero_quadro % len(quadros)]
+            else:
+                deslocamento_y = (0, -1, -2, -1)[numero_quadro % 4]
+
         if imagem:
-            tela.blit(imagem, imagem.get_rect(midbottom=retangulo.midbottom))
+            tela.blit(self.sombra, self.sombra.get_rect(center=(retangulo.centerx, retangulo.bottom - 2)))
+
+            destino = imagem.get_rect(midbottom=retangulo.midbottom)
+            destino.y += deslocamento_y
+            tela.blit(imagem, destino)
         else:
             pygame.draw.rect(tela, self.cor, retangulo)
