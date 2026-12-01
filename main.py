@@ -171,6 +171,11 @@ class Jogo:
             elif self.estado == "marco_zero":
                 self.marco_zero.atualizar(dt)
                 self.marco_zero.desenhar()
+                
+                if self.marco_zero.vida_levi <= 0:
+                    self.estado = "game_over"
+                elif self.marco_zero.vida_flagelo <= 0:
+                    self.estado = "vitoria"
 
             else:
                 teclas = pygame.key.get_pressed()
