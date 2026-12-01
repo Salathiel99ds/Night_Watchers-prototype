@@ -15,24 +15,46 @@ class MarcoZero:
         self.flagelo = pygame.Rect(730, 350, 40, 40)
         self.cor_flagelo = (150, 30, 40)
 
+        self.posicao_flagelo = pygame.Vector2(730, 350)
+        self.velocidade_flagelo = 110
+        self.alcance_flagelo = 60
+        self.dano_flagelo = 15
+
+        self.recarga_flagelo = 0
+        self.preparando_ataque = False
+        self.tempo_preparacao = 0
+
         # Status
         self.vida_flagelo = 100
         self.vida_levi = 100
+        self.levi_atigindo_ate = 0
 
         self.fonte_hud = pygame.font.Font(None, 26)
 
-        # Sistema de comabate
+        # Sistema de combate
         self.defendendo = False
         self.recarga_sign = 0
         self.mostrar_golpe_ate = 0
         self.angulo_golpe = 0
         self.levi_atigindo_ate = 0
         self.flagelo_atingido_ate = 0
+
+        # Barricades
+        self.barricades_ativo = False
+        self.barricades_usado = False
+        self.tempo_barricades = 0
+        self.toques_barricades = 0
+        self.toques_necessarios = 8
         
     def atualizar(self, dt):
         teclas = pygame.key.get_pressed()
         self.recarga_sign = max(self.recarga_sign - dt, 0)
         self.defendendo = teclas[pygame.K_k]
+
+        if self.defendendo:
+            self.jogador.velocidade = 120
+        else:
+            self.jogador.velocidade = 240
 
         self.jogador.atualizar(teclas, dt, self.obstaculos)
         self.jogador.limitar_na_tela(*self.tela.get_size())
@@ -42,14 +64,24 @@ class MarcoZero:
             self.jogador.posicao.y
         )
 
+        if self.barricades_ativo:
+            self.atualizar_barricades(dt)
+        elif self.vida_flagelo > 0:
+            self.atualizar_flagelo(dt)
+
     def processar_evento(self, evento):
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_j:
                 self.usar_sign()
+            elif evento.key == pygame.K_l:
+                self.ativar_barricades()
+            elif evento.key == pygame.K_SPACE:
+                if self.barricades_ativo:
+                    self.toques_barricades += 1
 
     def centro_jogador(self):
         return self.jogador.posicao + pygame.Vector2(16, 16)
-    
+
     def centro_inimigo(self):
         return pygame.Vector2(self.flagelo.center)
     
@@ -61,6 +93,74 @@ class MarcoZero:
 
         return direcao.normalize()
 
+    def atualizar_flagelo(self, dt):
+        distancia = self.centro_jogador().distance_to(self.centro_inimigo())
+
+
+        self.recarga_flagelo = max(self.recarga_flagelo - dt, 0)
+
+        if self.preparando_ataque:
+            self.tempo_preparacao -= dt
+
+            if self.tempo_preparacao <= 0:
+                self.preparando_ataque = False
+                self.recarga_flagelo = 1.5
+
+
+                if distancia <= self.alcance_flagelo:
+                    if not self.defendendo:
+                        self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
+                        self.levi_atigindo_ate = pygame.time.get_ticks() + 200
+
+            return
+
+        if distancia > self.alcance_flagelo:
+           direcao = self.direcao_inimigo()
+           
+           deslocamento = min(
+               self.velocidade_flagelo * dt,
+               distancia - self.alcance_flagelo
+           )
+
+           self.posicao_flagelo -= direcao * deslocamento
+
+           self.flagelo.topleft = (
+                round(self.posicao_flagelo.x),
+                round(self.posicao_flagelo.y)
+           )
+
+        elif self.recarga_flagelo <= 0:
+            self.preparando_ataque = True
+            self.tempo_preparacao = 0.6       
+
+    def ativar_barricades(self):
+        print("L Pressionado, vida:" + str(self.vida_levi))
+        if (
+            0 < self.vida_levi <= 30
+            and not self.barricades_ativo
+            and not self.barricades_usado
+        ):
+        
+
+         self.barricades_ativo = True
+         self.tempo_barricades = 3
+         self.toques_barricades = 0
+         print("Barricades ativado!") 
+
+    def atualizar_barricades(self, dt):
+        if self.barricades_ativo:
+            self.tempo_barricades -= dt
+
+            if self.toques_barricades >= self.toques_necessarios:
+                self.barricades_ativo = False
+                self.barricades_usado = True
+                self.vida_flagelo = 0
+
+            elif self.tempo_barricades <= 0:
+                self.barricades_ativo = False
+                self.toques_barricades = 0
+
+    
     def usar_sign(self):
         if self.recarga_sign > 0 or self.defendendo:
             return
@@ -610,6 +710,32 @@ class MarcoZero:
             self.flagelo
         )
 
+        if self.preparando_ataque:
+            pygame.draw.rect(
+                self.tela,
+                (255, 70, 70),
+                self.flagelo.inflate(12, 12),
+                3
+            )
+
+        if self.defendendo:
+            pygame.draw.circle(
+                self.tela,
+                (70, 160, 255),
+                self.centro_jogador(),
+                26,
+                3
+            )
+
+        if pygame.time.get_ticks() < self.levi_atigindo_ate:
+            pygame.draw.circle(
+                self.tela,
+                (255, 50, 50),
+                self.centro_jogador(),
+                26,
+                3
+            )
+
         # Barra de vida do Levi
         pygame.draw.rect(self.tela, (45, 45, 45),
                     (20, 60, 200, 18))
@@ -658,6 +784,55 @@ class MarcoZero:
         
         self.tela.blit(nome_levi, (20, 35))
         self.tela.blit(nome_flagelo, (largura - 220, 35))
+
+        # Disponibilidade de Barricades
+        if (
+            0 < self.vida_levi <= 30
+            and not self.barricades_ativo
+            and not self.barricades_usado
+        ):
+            aviso = self.fonte_hud.render(
+                "BARRICADES DISPONÍVEL! Pressione L para ativar",
+                True,
+                (255, 215, 0)
+            )
+
+            self.tela.blit(
+                aviso,
+                (largura // 2 - aviso.get_width() // 2,
+                 self.tela.get_height() - 40)
+        )
+
+        # Interface do QTE
+        if self.barricades_ativo:
+            centro_x = largura // 2
+
+            pygame.draw.rect(
+                self.tela,
+                (25, 25, 35),
+                (centro_x - 200, 180, 400, 180),
+                border_radius=10
+            )
+
+            mensagem = [
+                "BARRICADES",
+                "Pressione ESPAÇO repetidamente!",
+                f"{self.toques_barricades}/{self.toques_necessarios}",
+                f"Tempo: {max(0, self.tempo_barricades):.1f}s"
+            ]
+
+            for i, mensagem in enumerate(mensagem):
+                texto = self.fonte_hud.render(
+                    mensagem, True, (255, 215, 0)
+                )
+
+                self.tela.blit(
+                    texto,
+                    (centro_x - texto.get_width() // 2, 
+                    195 + i * 32)
+                )
+
+                
         
 
 
