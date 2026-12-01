@@ -1,10 +1,14 @@
 import pygame
 from personagens.jogador import Jogador
+from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
 class MarcoZero:
     def __init__(self, tela):
         self.tela = tela
         self.fonte = pygame.font.Font(None, 48)
+        self.cutscene = CutSceneMarcoZero(self.tela)
+        self.cutscene.iniciar_dialogo()
+        self.monologo_iniciado = False
 
         # Levi
         self.jogador = Jogador(200, 350)
@@ -47,6 +51,15 @@ class MarcoZero:
         self.toques_necessarios = 8
         
     def atualizar(self, dt):
+        if self.cutscene.ativa:
+            return
+        
+        if self.vida_flagelo <= 0:
+            if not self.monologo_iniciado:
+                self.cutscene.iniciar_monologo()
+                self.monologo_iniciado = True
+            return
+        
         teclas = pygame.key.get_pressed()
         self.recarga_sign = max(self.recarga_sign - dt, 0)
         self.defendendo = teclas[pygame.K_k]
@@ -70,6 +83,10 @@ class MarcoZero:
             self.atualizar_flagelo(dt)
 
     def processar_evento(self, evento):
+        if self.cutscene.ativa:
+            self.cutscene.processar_evento(evento)
+            return
+        
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_j:
                 self.usar_sign()
@@ -831,6 +848,8 @@ class MarcoZero:
                     (centro_x - texto.get_width() // 2, 
                     195 + i * 32)
                 )
+
+        self.cutscene.desenhar()
 
                 
         
