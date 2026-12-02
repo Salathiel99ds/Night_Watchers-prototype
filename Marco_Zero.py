@@ -1,4 +1,5 @@
 import pygame
+import os
 from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
@@ -18,6 +19,48 @@ class MarcoZero:
         # Flagelo Fulgurante
         self.flagelo = pygame.Rect(730, 350, 40, 40)
         self.cor_flagelo = (150, 30, 40)
+
+        caminho_flagelo = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 
+             "assets", "imagens", "personagens",
+             "flagelo","humano", "parado", "0.png"
+        )
+
+        self.sprite_flagelo = pygame.image.load(caminho_flagelo).convert_alpha()
+
+        altura_sprite = 85
+        proporcao = altura_sprite / self.sprite_flagelo.get_height()
+        largura_sprite = int(self.sprite_flagelo.get_width() * proporcao)
+
+        self.sprite_flagelo = pygame.transform.smoothscale(
+            self.sprite_flagelo, (largura_sprite, altura_sprite)
+        )
+
+        # Animações do flagelo
+        self.sprites_flagelo_andando = []
+
+        pasta_andando = os.path.join(
+
+            os.path.dirname(os.path.dirname(caminho_flagelo)),
+            "andando"
+        )
+
+        for i in range(6):
+            caminho = os.path.join(pasta_andando, f"{i}.png")
+            imagem = pygame.image.load(caminho).convert_alpha()
+            proporcao = 85 / imagem.get_height()
+            largura = int(imagem.get_width() * proporcao)
+
+            imagem = pygame.transform.smoothscale(
+                imagem, (largura, 85)
+            )
+
+            self.sprites_flagelo_andando.append(imagem)
+
+        self.flagelo_andando = False
+        self.quadro_flagelo = 0
+        self.tempo_animacao_flagelo = 0
+
 
         self.posicao_flagelo = pygame.Vector2(730, 350)
         self.velocidade_flagelo = 110
@@ -51,6 +94,9 @@ class MarcoZero:
         self.toques_necessarios = 8
         
     def atualizar(self, dt):
+
+        self.flagelo_andando = False
+        
         if self.cutscene.ativa:
             return
         
@@ -140,6 +186,16 @@ class MarcoZero:
            )
 
            self.posicao_flagelo -= direcao * deslocamento
+           if deslocamento > 0:
+               self.flagelo_andando = True
+               self.tempo_animacao_flagelo += dt
+
+               if self.tempo_animacao_flagelo >= 0.12:
+                   self.tempo_animacao_flagelo -= 0.12
+
+                   self.quadro_flagelo = (
+                       self.quadro_flagelo + 1
+                   ) % len(self.sprites_flagelo_andando)
 
            self.flagelo.topleft = (
                 round(self.posicao_flagelo.x),
@@ -721,11 +777,35 @@ class MarcoZero:
         self.tela.blit(titulo, posicao)
 
         self.jogador.desenhar(self.tela)
-        pygame.draw.rect(
-            self.tela,
-            self.cor_flagelo,
-            self.flagelo
+
+        if self.flagelo_andando:
+            imagem_flagelo = self.sprites_flagelo_andando[
+                self.quadro_flagelo
+            ]
+        else:
+            imagem_flagelo = self.sprite_flagelo
+
+        if self.centro_jogador().x < self.flagelo.centerx:
+            imagem_flagelo = pygame.transform.flip(
+                imagem_flagelo, True, False
+            )
+
+        posicao_sprite = imagem_flagelo.get_rect(
+            midbottom=self.flagelo.midbottom
         )
+
+        pygame.draw.ellipse(
+            self.tela,
+            (105, 75, 65),
+            (
+                self.flagelo.centerx - 22,
+                self.flagelo.bottom - 5,
+                44,
+                10
+            )
+        )
+
+        self.tela.blit(imagem_flagelo, posicao_sprite)
 
         if self.preparando_ataque:
             pygame.draw.rect(
