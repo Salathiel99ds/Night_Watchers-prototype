@@ -314,7 +314,7 @@ class Jogo:
                         self.jogador.posicao.y = 350
                         
                     # corredor 2 -> grad05    
-                    elif self.jogador.posicao.x >= 928:
+                    elif self.jogador.posicao.x >= 928 and len(self.itens_coletados) == self.total_itens:
                         self.mapa = Mapa("grad05")
                         self.obstaculos = self.mapa.obstaculos
                         
@@ -373,18 +373,14 @@ class Jogo:
                             border_radius=4
                         )
 
-                titulo = self.fonte.render(
-                    "NIGHT WATCHERS", True, (235, 235, 235)
-                )
-
-                self.tela.blit(titulo, (300, 230))
+                # Renderização do Levi in-game
                 self.jogador.desenhar(self.tela)
 
                  # contador de itens coletados
                 pygame.draw.rect(
                     self.tela,
                     (30, 30, 40),
-                    (12, 10, 190, 44 + len(self.itens_coletados) * 34),
+                    (12, 10, 220, 146),
                     border_radius=10
                 )
                 
@@ -393,21 +389,61 @@ class Jogo:
                     True, (255, 215, 0)
                 )
                 self.tela.blit(contador, (26, 20))
+
+                itens_hud = [
+                    ("Crachá", (255, 215, 0), self.cracha, self.tem_cracha),
+                    ("Jornal", (235, 235, 235), self.jornal, self.tem_jornal),
+                    ("Smartphone", (35, 40, 55), self.smartphone, self.smartphone_lido)
+                ]
                 
-                for i in range(len(self.itens_coletados)):
-                    nome, cor, item = self.itens_coletados[i]
+                for i in range(len(itens_hud)):
+                    nome, cor, item, coletado = itens_hud[i]
                 
                     icone = pygame.Rect(0, 0, item.width, item.height)
                     icone.center = (42, 64 + i * 34)
+
+
                     if nome in self.imagens_itens:
-                        imagem = self.imagens_itens[nome]
+                        imagem = self.imagens_itens[nome].copy()
+
+                        if not coletado:
+                            imagem.set_alpha(80)
+
                         self.tela.blit(imagem, imagem.get_rect(center=icone.center))
+
                     else:
                         pygame.draw.rect(self.tela, cor, icone, border_radius=3)
                         pygame.draw.rect(self.tela, (235, 235, 235), icone, 1, border_radius=3)
+
+                    quantidade = int(coletado)
+
+                    if coletado:
+                        cor_texto = (255, 215, 0)
+                    else:
+                        cor_texto = (150, 150, 150)
                 
-                    texto = self.fonte_itens.render(nome, True, (240, 240, 240))
+                    texto = self.fonte_itens.render(
+                        f"{nome}: {quantidade}/ 1", True, cor_texto
+                    )
                     self.tela.blit(texto, (66, 64 + i * 34 - texto.get_height() // 2))
+
+                # Mensagem de bloqueio se o jogador tentar entrar no grad05 sem coletar todos os itens
+                if self.mapa.nome == "corredor2_cin" and len(self.itens_coletados) < self.total_itens:
+
+                    pygame.draw.rect(
+                        self.tela,
+                        (30, 30, 40),
+                        (180, 465, 600, 45),
+                        border_radius=10
+                    )
+
+                    # Renderização do aviso de bloqueio
+                    aviso = self.fonte_jornal.render(
+                        "Você precisa coletar todos os itens antes de prosseguir!", True, (255, 0, 0)
+                    )
+
+                    self.tela.blit(aviso, aviso.get_rect(center=(480, 487)))
+
 
                 # textos do jornal
                 if pygame.time.get_ticks() < self.mostrar_jornal_ate:
