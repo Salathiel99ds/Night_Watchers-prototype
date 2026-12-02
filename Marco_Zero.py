@@ -847,15 +847,20 @@ class MarcoZero:
         )
         
         self.tela.blit(self.sprite_martelo, posicao_martelo)
-        
+
 
         if self.preparando_ataque:
-            pygame.draw.rect(
+            pygame.draw.ellipse(
                 self.tela,
                 (255, 70, 70),
-                self.flagelo.inflate(12, 12),
-                3
-            )
+                (
+                self.flagelo.centerx - 30,
+                self.flagelo.bottom - 12,
+                60,
+                24
+            ),
+            2
+        )
 
         if self.defendendo:
             pygame.draw.circle(
