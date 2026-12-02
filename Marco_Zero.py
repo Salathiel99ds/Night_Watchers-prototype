@@ -61,6 +61,32 @@ class MarcoZero:
         self.quadro_flagelo = 0
         self.tempo_animacao_flagelo = 0
 
+        # Martelo do Pivô
+        caminho_martelo = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "assets", "imagens", "personagens",
+            "flagelo", "martelo", "0.png"
+        )
+
+        self.sprite_martelo = pygame.image.load(
+            caminho_martelo
+        ).convert_alpha() 
+
+        # Remove margens transparentes
+        self.sprite_martelo = self.sprite_martelo.subsurface(
+            self.sprite_martelo.get_bounding_rect()
+        ).copy()
+
+        altura_martelo = 95
+        proporcao_martelo = altura_martelo / self.sprite_martelo.get_height()
+
+        largura_martelo = int(self.sprite_martelo.get_width() * proporcao_martelo)
+
+        self.sprite_martelo = pygame.transform.smoothscale(
+            self.sprite_martelo,
+            (largura_martelo, altura_martelo)
+        )
+
 
         self.posicao_flagelo = pygame.Vector2(730, 350)
         self.velocidade_flagelo = 110
@@ -806,6 +832,22 @@ class MarcoZero:
         )
 
         self.tela.blit(imagem_flagelo, posicao_sprite)
+
+        # Posicionamento do Martelo do Pivô
+        if self.centro_jogador().x < self.flagelo.centerx:
+            lado_martelo = -1
+        else:
+            lado_martelo = 1
+
+        posicao_martelo = self.sprite_martelo.get_rect()
+            
+        posicao_martelo.midbottom=(
+            posicao_sprite.centerx + lado_martelo * 18,
+            posicao_sprite.bottom - 10
+        )
+        
+        self.tela.blit(self.sprite_martelo, posicao_martelo)
+        
 
         if self.preparando_ataque:
             pygame.draw.rect(
