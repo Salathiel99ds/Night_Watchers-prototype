@@ -831,6 +831,15 @@ class MarcoZero:
             )
         )
 
+        # Efeito de dano ao Flagelo
+        if pygame.time.get_ticks() < self.flagelo_atingido_ate:
+            imagem_flagelo = imagem_flagelo.copy()
+
+            imagem_flagelo.fill(
+                (120, 0, 0),
+                special_flags=pygame.BLEND_RGB_ADD
+            )
+
         self.tela.blit(imagem_flagelo, posicao_sprite)
 
         # Posicionamento do Martelo do Pivô
@@ -845,8 +854,48 @@ class MarcoZero:
             posicao_sprite.centerx + lado_martelo * 18,
             posicao_sprite.bottom - 10
         )
-        
-        self.tela.blit(self.sprite_martelo, posicao_martelo)
+
+        angulo_martelo = 0
+
+        if self.vida_flagelo > 0:
+            if self.preparando_ataque:
+                tempo = self.tempo_preparacao
+
+                if tempo > 0.15:
+                    progresso = (0.6 - tempo)  / 0.45
+                    angulo_martelo = lado_martelo * 55 * progresso
+
+                else: 
+                    progresso = 1 - max(tempo, 0) / 0.15
+                    angulo_martelo = lado_martelo * (55 - 135 * progresso)
+
+            elif self.recarga_flagelo > 1.15:
+                progresso = (self.recarga_flagelo - 1.15) / 0.35
+                angulo_martelo = -lado_martelo * 80 * progresso
+
+        imagem_martelo = pygame.transform.rotate(
+            self.sprite_martelo, angulo_martelo
+        )
+
+        pivo = pygame.Vector2(
+            posicao_martelo.centerx,
+            posicao_martelo.top + posicao_martelo.height * 0.6
+        )
+
+        deslocamento = pygame.Vector2(
+            posicao_martelo.center
+        ) - pivo
+
+        centro_martelo = pivo + deslocamento.rotate(
+            -angulo_martelo
+        )
+
+        retangulo_martelo = imagem_martelo.get_rect(
+            center=(round(centro_martelo.x),
+            round(centro_martelo.y))
+        )
+
+        self.tela.blit(imagem_martelo, retangulo_martelo)
 
 
         if self.preparando_ataque:
@@ -918,13 +967,6 @@ class MarcoZero:
                 5
             )
 
-            # Flagelo atingido
-            if agora < self.flagelo_atingido_ate:
-                pygame.draw.rect(
-                    self.tela,
-                    (255, 255, 255),
-                    self.flagelo
-                )
         
         self.tela.blit(nome_levi, (20, 35))
         self.tela.blit(nome_flagelo, (largura - 220, 35))
