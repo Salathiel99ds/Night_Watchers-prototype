@@ -118,6 +118,11 @@ class MarcoZero:
         self.tempo_barricades = 0
         self.toques_barricades = 0
         self.toques_necessarios = 8
+
+        # Encerramento fisíco do Flagelo
+        self.encerramento_iniciado = False
+        self.encerramento_finalizado = False
+        self.tempo_encerramento = 0
         
     def atualizar(self, dt):
 
@@ -130,6 +135,17 @@ class MarcoZero:
             if not self.monologo_iniciado:
                 self.cutscene.iniciar_monologo()
                 self.monologo_iniciado = True
+
+            elif self.cutscene.finalizada:
+                if not self.encerramento_iniciado:
+                    self.encerramento_iniciado = True
+                    self.tempo_encerramento = 3.0
+
+                self.tempo_encerramento -= dt
+
+                if self.tempo_encerramento <= 0:
+                    self.encerramento_finalizado = True
+
             return
         
         teclas = pygame.key.get_pressed()
