@@ -40,7 +40,7 @@ class Jogo:
         # Batalha do Marco Zero
         self.marco_zero = MarcoZero(self.tela, self.sons)
 
-        self.jogador = Jogador(464, 254)
+        self.jogador = Jogador(464, 254, self.sons)
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
 
@@ -78,7 +78,7 @@ class Jogo:
         self.sons.parar("vitoria")
         self.sons.parar("derrota")
 
-        self.jogador = Jogador(464, 254)
+        self.jogador = Jogador(464, 254, self.sons)
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
 
@@ -105,7 +105,15 @@ class Jogo:
                     self.rodando = False
 
                 elif self.estado == "menu":
+                    selecao_anterior = self.tela_start.selecionada
+
                     acao = self.tela_start.processar_evento(evento)
+
+                    if self.tela_start.selecionada != selecao_anterior:
+                        self.sons.tocar("menu_navegar")
+
+                    if acao in ("jogar", "tutorial", "sair"):
+                        self.sons.tocar("menu_confirmar")
 
                     if acao == "jogar":
                         self.estado = "inicio"
@@ -205,6 +213,8 @@ class Jogo:
                 teclas = pygame.key.get_pressed()
                 self.jogador.atualizar(teclas, dt, self.obstaculos)
                 self.jogador.limitar_na_tela(*self.tela.get_size())
+
+                self.jogador.atualizar_passos(dt)
 
                 jogador_rect = pygame.Rect(
                     self.jogador.posicao.x,

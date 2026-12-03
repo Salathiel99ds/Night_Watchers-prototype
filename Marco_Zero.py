@@ -13,7 +13,7 @@ class MarcoZero:
         self.monologo_iniciado = False
 
         # Levi
-        self.jogador = Jogador(200, 350)
+        self.jogador = Jogador(200, 350, self.sons)
         self.jogador.direcao = "direita"
         self.obstaculos = []
 
@@ -165,6 +165,8 @@ class MarcoZero:
             self.tela.get_height() * 0.36,
             self.jogador.posicao.y
         )
+
+        self.jogador.atualizar_passos(dt)
 
         if self.barricades_ativo:
             self.atualizar_barricades(dt)
