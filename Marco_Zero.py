@@ -274,6 +274,8 @@ class MarcoZero:
             elif self.tempo_barricades <= 0:
                 self.barricades_ativo = False
                 self.toques_barricades = 0
+                self.barricades_usado = True
+                self.vida_levi = 0
 
     
     def usar_sign(self):
