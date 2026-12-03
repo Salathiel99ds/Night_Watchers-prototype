@@ -74,6 +74,9 @@ class Jogo:
 
 
     def reiniciar_partida(self):
+        
+        self.sons.parar("vitoria")
+
         self.jogador = Jogador(464, 254)
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
@@ -194,6 +197,7 @@ class Jogo:
                     and self.marco_zero.encerramento_finalizado
                 ):  
                     self.estado = "vitoria"
+                    self.sons.tocar("vitoria")
 
             else:
                 teclas = pygame.key.get_pressed()

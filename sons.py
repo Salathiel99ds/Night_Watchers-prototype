@@ -16,14 +16,24 @@ class Sons:
             "ataque_levi": pygame.mixer.Sound(os.path.join(pasta, "ataque_levi.wav")),
             "impacto_levi": pygame.mixer.Sound(os.path.join(pasta, "impacto_levi.wav")),
             "ataque_flagelo": pygame.mixer.Sound(os.path.join(pasta, "ataque_flagelo.wav")),
-            "impacto_flagelo": pygame.mixer.Sound(os.path.join(pasta, "impacto_flagelo.wav"))
+            "impacto_flagelo": pygame.mixer.Sound(os.path.join(pasta, "impacto_flagelo.wav")),
+            "vitoria": pygame.mixer.Sound(os.path.join(pasta, "vitoria.wav"))
         }
+
+        self.sons["cracha"].set_volume(0.7)
+        self.sons["celular"].set_volume(0.7)
 
         self.sons["ataque_levi"].set_volume(0.7)
         self.sons["impacto_levi"].set_volume(0.3)
+
         self.sons["ataque_flagelo"].set_volume(0.8)
         self.sons["impacto_flagelo"].set_volume(0.5)
 
+        self.sons["vitoria"].set_volume(0.1)
     def tocar(self, nome):
         if nome in self.sons:
             self.sons[nome].play()
+
+    def parar(self, nome):
+        if nome in self.sons:
+            self.sons[nome].stop()
