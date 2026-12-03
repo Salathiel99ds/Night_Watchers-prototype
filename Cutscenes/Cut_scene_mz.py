@@ -34,25 +34,44 @@ class CutSceneMarcoZero:
 
         self.dialogos = []
 
+        self.monologo = False
+        self.encerramento_ate = 0
+
+        self.fonte_monologo = pygame.font.SysFont(
+            "Georgia", 30, italic=True
+        )
+
     def iniciar_dialogo(self):
         self.dialogos = self.dialogos_iniciais
         self.indice = 0
         self.ativa = True
         self.finalizada = False
+        self.monologo = False
 
     def iniciar_monologo(self):
         self.dialogos = self.dialogo_final
         self.indice = 0
         self.ativa = True
         self.finalizada = False
+        self.monologo = True
 
     def processar_evento(self, evento):
-        if self.ativa and evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
-            self.indice += 1
-            if self.indice >= len(self.dialogos):
-                self.ativa = False
-                self.finalizada = True
+        if self.encerramento_ate > 0:
+            return
+        
+        if self.ativa and evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
 
+                if self.monologo and self.indice == len(self.dialogos) - 1:
+                    self.encerramento_ate = pygame.time.get_ticks() + 1400
+                    return
+
+                self.indice += 1
+
+                if self.indice >= len(self.dialogos):
+                    self.ativa = False
+                    self.finalizada = True
+                   
     def quebrar_texto(self, texto, largura_maxima):
         palavras = texto.split()
         linhas = []
@@ -75,6 +94,65 @@ class CutSceneMarcoZero:
     def desenhar(self):
         if self.ativa:
             largura, altura = self.tela.get_size()
+
+            if self.encerramento_ate > 0:
+                self.tela.fill((12, 10, 15))
+
+                if pygame.time.get_ticks() >= self.encerramento_ate:
+                    self.encerramento_ate = 0
+                    self.ativa = False
+                    self.finalizada = True
+
+                return
+
+            # Monologo Psicologico
+            if self.monologo:
+                self.tela.fill((12, 10, 15))
+
+                fala = self.dialogos[self.indice][1]
+
+                palavras = fala.split()
+                linhas = []
+                linha = ""
+
+                for palavra in palavras:
+                    teste = (linha + " " + palavra).strip()
+
+                    if self.fonte_monologo.size(teste)[0] <= largura - 160:
+                        linha = teste
+                    else:
+                        linhas.append(linha)
+                        linha = palavra
+
+                if linha:
+                    linhas.append(linha)
+
+                escapamento = 42
+                y = altura // 2 - len(linhas) * escapamento // 2
+
+                for linha in linhas:
+                    texto = self.fonte_monologo.render(
+                        linha, True, (210, 200, 185)
+                    )
+
+                    self.tela.blit(
+                        texto,
+                        texto.get_rect(center=(largura // 2, y))
+                    )
+
+                    y += escapamento
+
+                aviso = self.fonte.render(
+                    "Pressione ESPAÇO para continuar...",
+                    True, (100, 100, 100)
+                )
+
+                self.tela.blit(
+                    aviso,
+                    aviso.get_rect(center=(largura // 2, altura - 40))
+                )
+
+                return
 
             caixa = pygame.Rect(
                 20, altura - 170, largura - 40, 150
