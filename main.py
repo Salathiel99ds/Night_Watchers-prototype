@@ -9,12 +9,17 @@ from personagens.jogador import Jogador
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
+from sons import Sons
 
 class Jogo:
     def __init__(self):
         pygame.init()
         self.tela = pygame.display.set_mode((960,540))
         pygame.display.set_caption("Night Watchers")
+
+
+        self.sons = Sons()
+
 
         self.relogio = pygame.time.Clock()
         self.fps = 144
@@ -159,6 +164,7 @@ class Jogo:
                                 self.smartphone_lido = True
                                 self.itens_coletados.append(("Smartphone", (35, 40, 55), self.smartphone))
                                 self.mostrar_smartphone_ate = pygame.time.get_ticks() + 12000
+                                self.sons.tocar("celular")
 
             if self.estado == "menu":
                 self.tela_start.desenhar(self.tela)
@@ -206,6 +212,7 @@ class Jogo:
                    if jogador_rect.colliderect(self.cracha):
                         self.tem_cracha = True
                         self.itens_coletados.append(("Crachá", (255, 215, 0), self.cracha))
+                        self.sons.tocar("cracha")
 
                 # personagem coleta jornal
                 if self.mapa.nome == "hall_cin" and not self.tem_jornal:
@@ -213,6 +220,7 @@ class Jogo:
                         self.tem_jornal = True
                         self.itens_coletados.append(("Jornal", (235, 235, 235), self.jornal))
                         self.mostrar_jornal_ate = pygame.time.get_ticks() + 10000
+                        self.sons.tocar("jornal")
 
                 # transição de mapas
                 if self.mapa.nome == "exterior_cin":
