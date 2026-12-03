@@ -38,7 +38,7 @@ class Jogo:
         self.cutscene_grad05_iniciada = False
 
         # Batalha do Marco Zero
-        self.marco_zero = MarcoZero(self.tela)
+        self.marco_zero = MarcoZero(self.tela, self.sons)
 
         self.jogador = Jogador(464, 254)
         self.mapa = Mapa()
@@ -89,7 +89,7 @@ class Jogo:
         self.cutscene_grad05 = CutsceneGrad05()
         self.cutscene_grad05_iniciada = False
 
-        self.marco_zero = MarcoZero(self.tela)
+        self.marco_zero = MarcoZero(self.tela, self.sons)
 
         self.estado = "inicio"
 

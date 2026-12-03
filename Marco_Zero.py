@@ -4,8 +4,9 @@ from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
 class MarcoZero:
-    def __init__(self, tela):
+    def __init__(self, tela, sons):
         self.tela = tela
+        self.sons = sons
         self.fonte = pygame.font.Font(None, 48)
         self.cutscene = CutSceneMarcoZero(self.tela)
         self.cutscene.iniciar_dialogo()
@@ -286,9 +287,14 @@ class MarcoZero:
         self.angulo_golpe = 0
         self.mostrar_golpe_ate = pygame.time.get_ticks() + 120
 
+        self.sons.tocar("ataque_levi")
+
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
             self.vida_flagelo = max(self.vida_flagelo - 8, 40)
             self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
+
+
+            self.sons.tocar("impacto_levi")
 
     def desenhar(self):
         largura, altura = self.tela.get_size()

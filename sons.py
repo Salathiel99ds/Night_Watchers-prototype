@@ -12,8 +12,14 @@ class Sons:
         self.sons = {
             "cracha": pygame.mixer.Sound(os.path.join(pasta, "cracha.wav")),
             "jornal": pygame.mixer.Sound(os.path.join(pasta, "jornal.wav")),
-            "celular": pygame.mixer.Sound(os.path.join(pasta, "celular.wav"))
+            "celular": pygame.mixer.Sound(os.path.join(pasta, "celular.wav")),
+            "ataque_levi": pygame.mixer.Sound(os.path.join(pasta, "ataque_levi.wav")),
+            "impacto_levi": pygame.mixer.Sound(os.path.join(pasta, "impacto_levi.wav"))
         }
+
+        self.sons["ataque_levi"].set_volume(0.7)
+        self.sons["impacto_levi"].set_volume(0.3)
+
     def tocar(self, nome):
         if nome in self.sons:
             self.sons[nome].play()
