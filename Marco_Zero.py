@@ -212,11 +212,15 @@ class MarcoZero:
                 self.preparando_ataque = False
                 self.recarga_flagelo = 1.5
 
+                self.sons.tocar("ataque_flagelo")
+
 
                 if distancia <= self.alcance_flagelo:
                     if not self.defendendo:
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
+                        
+                        self.sons.tocar("impacto_flagelo")
 
             return
 
