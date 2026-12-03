@@ -182,9 +182,10 @@ class Jogo:
                 
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
-                elif (self.marco_zero.vida_flagelo <= 0 
-                    and self.marco_zero.monologo_iniciado 
+                elif (self.marco_zero.vida_flagelo <= 0
+                    and self.marco_zero.monologo_iniciado
                     and self.marco_zero.cutscene.finalizada
+                    and self.marco_zero.encerramento_finalizado
                 ):  
                     self.estado = "vitoria"
 
