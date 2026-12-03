@@ -22,7 +22,9 @@ class Sons:
             "passos_1": pygame.mixer.Sound(os.path.join(pasta, "passos_1.wav")),
             "passos_2": pygame.mixer.Sound(os.path.join(pasta, "passos_2.wav")),
             "menu_navegar": pygame.mixer.Sound(os.path.join(pasta, "menu_navegar.wav")),
-            "menu_confirmar": pygame.mixer.Sound(os.path.join(pasta, "menu_confirmar.wav"))
+            "menu_confirmar": pygame.mixer.Sound(os.path.join(pasta, "menu_confirmar.wav")),
+            "defesa": pygame.mixer.Sound(os.path.join(pasta, "defesa.wav")),
+            "barricades": pygame.mixer.Sound(os.path.join(pasta, "barricades.wav"))
         }
 
         self.sons["cracha"].set_volume(0.7)
@@ -40,8 +42,11 @@ class Sons:
         self.sons["passos_1"].set_volume(0.5)
         self.sons["passos_2"].set_volume(0.5)
 
-        self.sons["menu_navegar"].set_volume(0.4)
-        self.sons["menu_confirmar"].set_volume(0.5)
+        self.sons["menu_navegar"].set_volume(0.3)
+        self.sons["menu_confirmar"].set_volume(0.3)
+
+        self.sons["defesa"].set_volume(0.4)
+        self.sons["barricades"].set_volume(0.4)
 
     def tocar(self, nome):
         if nome in self.sons:

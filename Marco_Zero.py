@@ -223,7 +223,8 @@ class MarcoZero:
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
                         
                         self.sons.tocar("impacto_flagelo")
-
+                    else:
+                        self.sons.tocar("defesa")
             return
 
         if distancia > self.alcance_flagelo:
@@ -267,6 +268,7 @@ class MarcoZero:
          self.barricades_ativo = True
          self.tempo_barricades = 3
          self.toques_barricades = 0
+         self.sons.tocar("barricades")
          print("Barricades ativado!") 
 
     def atualizar_barricades(self, dt):
@@ -278,11 +280,15 @@ class MarcoZero:
                 self.barricades_usado = True
                 self.vida_flagelo = 0
 
+                self.sons.parar("barricades")
+
             elif self.tempo_barricades <= 0:
                 self.barricades_ativo = False
                 self.toques_barricades = 0
                 self.barricades_usado = True
                 self.vida_levi = 0
+
+                self.sons.parar("barricades")
 
     
     def usar_sign(self):
