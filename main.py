@@ -76,6 +76,7 @@ class Jogo:
     def reiniciar_partida(self):
         
         self.sons.parar("vitoria")
+        self.sons.parar("derrota")
 
         self.jogador = Jogador(464, 254)
         self.mapa = Mapa()
@@ -191,6 +192,7 @@ class Jogo:
                 
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
+                    self.sons.tocar("derrota")
                 elif (self.marco_zero.vida_flagelo <= 0
                     and self.marco_zero.monologo_iniciado
                     and self.marco_zero.cutscene.finalizada

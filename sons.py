@@ -17,7 +17,8 @@ class Sons:
             "impacto_levi": pygame.mixer.Sound(os.path.join(pasta, "impacto_levi.wav")),
             "ataque_flagelo": pygame.mixer.Sound(os.path.join(pasta, "ataque_flagelo.wav")),
             "impacto_flagelo": pygame.mixer.Sound(os.path.join(pasta, "impacto_flagelo.wav")),
-            "vitoria": pygame.mixer.Sound(os.path.join(pasta, "vitoria.wav"))
+            "vitoria": pygame.mixer.Sound(os.path.join(pasta, "vitoria.wav")),
+            "derrota": pygame.mixer.Sound(os.path.join(pasta, "derrota.wav"))
         }
 
         self.sons["cracha"].set_volume(0.7)
@@ -30,6 +31,8 @@ class Sons:
         self.sons["impacto_flagelo"].set_volume(0.5)
 
         self.sons["vitoria"].set_volume(0.1)
+        self.sons["derrota"].set_volume(0.5)
+
     def tocar(self, nome):
         if nome in self.sons:
             self.sons[nome].play()
