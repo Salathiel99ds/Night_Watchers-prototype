@@ -9,12 +9,17 @@ from personagens.jogador import Jogador
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
+from sons import Sons
 
 class Jogo:
     def __init__(self):
         pygame.init()
         self.tela = pygame.display.set_mode((960,540))
         pygame.display.set_caption("Night Watchers")
+
+
+        self.sons = Sons()
+
 
         self.relogio = pygame.time.Clock()
         self.fps = 144
@@ -33,9 +38,9 @@ class Jogo:
         self.cutscene_grad05_iniciada = False
 
         # Batalha do Marco Zero
-        self.marco_zero = MarcoZero(self.tela)
+        self.marco_zero = MarcoZero(self.tela, self.sons)
 
-        self.jogador = Jogador(464, 254)
+        self.jogador = Jogador(464, 254, self.sons)
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
 
@@ -69,7 +74,11 @@ class Jogo:
 
 
     def reiniciar_partida(self):
-        self.jogador = Jogador(464, 254)
+        
+        self.sons.parar("vitoria")
+        self.sons.parar("derrota")
+
+        self.jogador = Jogador(464, 254, self.sons)
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
 
@@ -84,7 +93,7 @@ class Jogo:
         self.cutscene_grad05 = CutsceneGrad05()
         self.cutscene_grad05_iniciada = False
 
-        self.marco_zero = MarcoZero(self.tela)
+        self.marco_zero = MarcoZero(self.tela, self.sons)
 
         self.estado = "inicio"
 
@@ -96,7 +105,15 @@ class Jogo:
                     self.rodando = False
 
                 elif self.estado == "menu":
+                    selecao_anterior = self.tela_start.selecionada
+
                     acao = self.tela_start.processar_evento(evento)
+
+                    if self.tela_start.selecionada != selecao_anterior:
+                        self.sons.tocar("menu_navegar")
+
+                    if acao in ("jogar", "tutorial", "sair"):
+                        self.sons.tocar("menu_confirmar")
 
                     if acao == "jogar":
                         self.estado = "inicio"
@@ -159,6 +176,7 @@ class Jogo:
                                 self.smartphone_lido = True
                                 self.itens_coletados.append(("Smartphone", (35, 40, 55), self.smartphone))
                                 self.mostrar_smartphone_ate = pygame.time.get_ticks() + 12000
+                                self.sons.tocar("celular")
 
             if self.estado == "menu":
                 self.tela_start.desenhar(self.tela)
@@ -182,17 +200,21 @@ class Jogo:
                 
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
+                    self.sons.tocar("derrota")
                 elif (self.marco_zero.vida_flagelo <= 0
                     and self.marco_zero.monologo_iniciado
                     and self.marco_zero.cutscene.finalizada
                     and self.marco_zero.encerramento_finalizado
                 ):  
                     self.estado = "vitoria"
+                    self.sons.tocar("vitoria")
 
             else:
                 teclas = pygame.key.get_pressed()
                 self.jogador.atualizar(teclas, dt, self.obstaculos)
                 self.jogador.limitar_na_tela(*self.tela.get_size())
+
+                self.jogador.atualizar_passos(dt)
 
                 jogador_rect = pygame.Rect(
                     self.jogador.posicao.x,
@@ -206,6 +228,7 @@ class Jogo:
                    if jogador_rect.colliderect(self.cracha):
                         self.tem_cracha = True
                         self.itens_coletados.append(("Crachá", (255, 215, 0), self.cracha))
+                        self.sons.tocar("cracha")
 
                 # personagem coleta jornal
                 if self.mapa.nome == "hall_cin" and not self.tem_jornal:
@@ -213,6 +236,7 @@ class Jogo:
                         self.tem_jornal = True
                         self.itens_coletados.append(("Jornal", (235, 235, 235), self.jornal))
                         self.mostrar_jornal_ate = pygame.time.get_ticks() + 10000
+                        self.sons.tocar("jornal")
 
                 # transição de mapas
                 if self.mapa.nome == "exterior_cin":

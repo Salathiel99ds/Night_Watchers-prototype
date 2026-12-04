@@ -4,15 +4,16 @@ from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
 class MarcoZero:
-    def __init__(self, tela):
+    def __init__(self, tela, sons):
         self.tela = tela
+        self.sons = sons
         self.fonte = pygame.font.Font(None, 48)
         self.cutscene = CutSceneMarcoZero(self.tela)
         self.cutscene.iniciar_dialogo()
         self.monologo_iniciado = False
 
         # Levi
-        self.jogador = Jogador(200, 350)
+        self.jogador = Jogador(200, 350, self.sons)
         self.jogador.direcao = "direita"
         self.obstaculos = []
 
@@ -165,6 +166,8 @@ class MarcoZero:
             self.jogador.posicao.y
         )
 
+        self.jogador.atualizar_passos(dt)
+
         if self.barricades_ativo:
             self.atualizar_barricades(dt)
         elif self.vida_flagelo > 0:
@@ -211,12 +214,17 @@ class MarcoZero:
                 self.preparando_ataque = False
                 self.recarga_flagelo = 1.5
 
+                self.sons.tocar("ataque_flagelo")
+
 
                 if distancia <= self.alcance_flagelo:
                     if not self.defendendo:
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
-
+                        
+                        self.sons.tocar("impacto_flagelo")
+                    else:
+                        self.sons.tocar("defesa")
             return
 
         if distancia > self.alcance_flagelo:
@@ -260,6 +268,7 @@ class MarcoZero:
          self.barricades_ativo = True
          self.tempo_barricades = 3
          self.toques_barricades = 0
+         self.sons.tocar("barricades")
          print("Barricades ativado!") 
 
     def atualizar_barricades(self, dt):
@@ -271,11 +280,15 @@ class MarcoZero:
                 self.barricades_usado = True
                 self.vida_flagelo = 0
 
+                self.sons.parar("barricades")
+
             elif self.tempo_barricades <= 0:
                 self.barricades_ativo = False
                 self.toques_barricades = 0
                 self.barricades_usado = True
                 self.vida_levi = 0
+
+                self.sons.parar("barricades")
 
     
     def usar_sign(self):
@@ -286,9 +299,14 @@ class MarcoZero:
         self.angulo_golpe = 0
         self.mostrar_golpe_ate = pygame.time.get_ticks() + 120
 
+        self.sons.tocar("ataque_levi")
+
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
             self.vida_flagelo = max(self.vida_flagelo - 8, 40)
             self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
+
+
+            self.sons.tocar("impacto_levi")
 
     def desenhar(self):
         largura, altura = self.tela.get_size()

@@ -30,7 +30,11 @@ TECLAS_MOVIMENTO = (pygame.K_w, pygame.K_UP, pygame.K_s, pygame.K_DOWN,
                     pygame.K_a, pygame.K_LEFT, pygame.K_d, pygame.K_RIGHT)
 
 class Jogador:
-    def __init__(self, x, y):
+    def __init__(self, x, y, sons = None):
+        self.sons = sons
+        self.tempo_passo = 0.0
+        self.proximo_passo = 1
+
         self.posicao = pygame.Vector2(x, y)
         self.velocidade = 240
         self.tamanho = 32
@@ -77,6 +81,8 @@ class Jogador:
         pygame.draw.ellipse(self.sombra, (0, 0, 0, 70), self.sombra.get_rect())
 
     def atualizar(self, teclas, dt, obstaculos):
+        self.posicao_anterior = self.posicao.copy()
+
         movimento = pygame.Vector2(0, 0)
 
         if teclas[pygame.K_w] or teclas[pygame.K_UP]:
@@ -159,7 +165,26 @@ class Jogador:
                     self.posicao.y = parede.bottom
 
                 retangulo.y = round(self.posicao.y)
+    def atualizar_passos(self, dt):
+        if self.sons is None:
+            return
 
+        self.tempo_passo = max(self.tempo_passo - dt, 0)
+
+        if self.andando and self.posicao != self.posicao_anterior:
+            if self.tempo_passo <= 0:
+
+                if self.proximo_passo == 1:
+                    self.sons.tocar("passos_1")
+                    self.proximo_passo = 2
+                else:
+                    self.sons.tocar("passos_2")
+                    self.proximo_passo = 1
+
+                if self.correndo:
+                    self.tempo_passo = 0.28
+                else:
+                    self.tempo_passo = 0.4
 
     def limitar_na_tela(self, largura, altura):
         self.posicao.x = max(0, min(self.posicao.x, largura - self.tamanho)
