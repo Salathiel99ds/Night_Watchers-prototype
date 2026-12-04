@@ -44,6 +44,9 @@ class Jogo:
         self.mapa = Mapa()
         self.obstaculos = self.mapa.obstaculos
 
+        # Funcionamento da Catraca do CIn
+        self.catraca_bloqueada = False
+
         # coleta do crachá
         self.tem_cracha = False
         self.cracha = pygame.Rect(520, 300, 24, 16)
@@ -96,6 +99,8 @@ class Jogo:
         self.marco_zero = MarcoZero(self.tela, self.sons)
 
         self.estado = "inicio"
+
+        self.catraca_bloqueada = False
 
     def executar(self):
         while self.rodando:
@@ -155,6 +160,10 @@ class Jogo:
                         elif acao == "sair":
                             self.rodando = False
 
+                    elif evento.key == pygame.K_SPACE and self.estado == "inicio":
+                        self.mostrar_jornal_ate = 0
+                        self.mostrar_smartphone_ate = 0
+
                     elif evento.key == pygame.K_g:
                         self.estado = "game_over"
 
@@ -175,7 +184,7 @@ class Jogo:
                             if jogador_rect.colliderect(area_interacao):
                                 self.smartphone_lido = True
                                 self.itens_coletados.append(("Smartphone", (35, 40, 55), self.smartphone))
-                                self.mostrar_smartphone_ate = pygame.time.get_ticks() + 12000
+                                self.mostrar_smartphone_ate = pygame.time.get_ticks() + 7000
                                 self.sons.tocar("celular")
 
             if self.estado == "menu":
@@ -235,11 +244,15 @@ class Jogo:
                     if jogador_rect.colliderect(self.jornal):
                         self.tem_jornal = True
                         self.itens_coletados.append(("Jornal", (235, 235, 235), self.jornal))
-                        self.mostrar_jornal_ate = pygame.time.get_ticks() + 10000
+                        self.mostrar_jornal_ate = pygame.time.get_ticks() + 5000
                         self.sons.tocar("jornal")
+
+                if self.jogador.posicao.x < 850:
+                    self.catraca_bloqueada = False
 
                 # transição de mapas
                 if self.mapa.nome == "exterior_cin":
+                    # Exterior -> Entrada
                     if self.jogador.posicao.x >= 928 and self.tem_cracha:
                         self.mapa = Mapa("entrada_cin")
                         self.obstaculos = self.mapa.obstaculos
@@ -248,6 +261,7 @@ class Jogo:
                         self.jogador.posicao.y = 254
 
                 elif self.mapa.nome == "entrada_cin":
+                    # Entrada -> Exterior
                     if self.jogador.posicao.x <= 0:
                         self.mapa = Mapa("exterior_cin")
                         self.obstaculos = self.mapa.obstaculos
@@ -255,71 +269,72 @@ class Jogo:
                         self.jogador.posicao.x = 880
                         self.jogador.posicao.y = 254
 
+                 # Entrada -> Hall
                     elif self.jogador.posicao.x >= 928:
                         self.mapa = Mapa("hall_cin")
                         self.obstaculos = self.mapa.obstaculos
 
-                        self.jogador.posicao.x = 16
-                        self.jogador.posicao.y = 350
+                        self.jogador.posicao.x = 124
+                        self.jogador.posicao.y = 40
+                        self.jogador.direcao = "baixo"
 
+                        self.catraca_bloqueada = True
 
                 elif self.mapa.nome == "hall_cin":
-                    # Saídas pela esquerda do hall
-                    if self.jogador.posicao.x <= 0:
-                        # Hall -> Corredor 1
-                        if self.jogador.posicao.y < 270:
-                            self.mapa = Mapa("corredor1_cin")
-                            self.jogador.posicao.x = 880
-                            self.jogador.posicao.y = 180
+
+                    # Hall -> Entrada pela catraca
+                    if self.jogador.posicao.y <= 0 and 80 <= self.jogador.posicao.x <= 168:
+                        self.mapa = Mapa("entrada_cin")
+                        self.jogador.posicao.x = 880
+                        self.jogador.posicao.y = 254
+                        self.catraca_bloqueada = True
                     
-                    # Hall -> Entrada
-                        else:
-                            self.mapa = Mapa("entrada_cin")
-                            self.jogador.posicao.x = 880
-                            self.jogador.posicao.y = 350
-                            
-                        self.obstaculos = self.mapa.obstaculos
+                    # Hall -> Corredor 1
+                    elif self.jogador.posicao.x <= 0:
+                        self.mapa = Mapa("corredor1_cin")
+                        self.jogador.posicao.x = 880
+                        self.jogador.posicao.y = 254
 
-                    # saídas pela direita do hall
-                    if self.jogador.posicao.x >= 928:
-                     # Hall -> jardim interno
-                       if self.jogador.posicao.y < 270:
-                           self.mapa = Mapa("jardim_interno")
-                           self.jogador.posicao.x = 16
-                           self.jogador.posicao.y = 180
-                           
-                       else:
-                           self.mapa = Mapa("corredor2_cin")
-                           self.jogador.posicao.x = 16
-                           self.jogador.posicao.y = 350
+                        
+                    # Hall -> Corredor 2
+                    elif self.jogador.posicao.x >= 928:
+                        self.mapa = Mapa("corredor2_cin")
+                        self.jogador.posicao.x = 16
+                        self.jogador.posicao.y = 254
 
-                       self.obstaculos = self.mapa.obstaculos
+                    # Hall -> Jardim interno
+                    elif self.jogador.posicao.y >= 508 and 420 <= self.jogador.posicao.x <= 508:
+                        self.mapa = Mapa("jardim_interno")
+                        self.jogador.posicao.x = 464
+                        self.jogador.posicao.y = 110
+
+                    self.obstaculos = self.mapa.obstaculos
                 
                 elif self.mapa.nome == "corredor1_cin":
-                   # corredor 1 -> jardim interno
-                   if self.jogador.posicao.x <= 0:
+                   
+                   if self.jogador.posicao.x >= 928:
+                       self.mapa = Mapa("hall_cin")
+                       self.obstaculos = self.mapa.obstaculos
+                       
+                       self.jogador.posicao.x = 16
+                       self.jogador.posicao.y = 254
+
+                   # corredor 1 -> Jardim interno
+                   elif self.jogador.posicao.x <= 0:
                        self.mapa = Mapa("jardim_interno")
                        self.obstaculos = self.mapa.obstaculos
                        
                        self.jogador.posicao.x = 880
                        self.jogador.posicao.y = 350
 
-                   # corredor 1 -> Hall
-                   elif self.jogador.posicao.x >= 928:
-                       self.mapa = Mapa("hall_cin")
-                       self.obstaculos = self.mapa.obstaculos
-                       
-                       self.jogador.posicao.x = 16
-                       self.jogador.posicao.y = 180
-
+                # jardim interno -> corredor 1
                 elif self.mapa.nome == "jardim_interno":
-                    # jardim interno -> Hall
-                    if self.jogador.posicao.x <= 0:
+                    if self.jogador.posicao.y <= 0 and 420 <= self.jogador.posicao.x <= 508:
                         self.mapa = Mapa("hall_cin")
                         self.obstaculos = self.mapa.obstaculos
 
-                        self.jogador.posicao.x = 880
-                        self.jogador.posicao.y = 254
+                        self.jogador.posicao.x = 464
+                        self.jogador.posicao.y = 400
 
                     # jardim interno -> corredor 1
                     elif self.jogador.posicao.x >= 928:
@@ -336,8 +351,8 @@ class Jogo:
                         self.obstaculos = self.mapa.obstaculos
                         
                         self.jogador.posicao.x = 880
-                        self.jogador.posicao.y = 350
-                        
+                        self.jogador.posicao.y = 254
+
                     # corredor 2 -> grad05    
                     elif self.jogador.posicao.x >= 928 and len(self.itens_coletados) == self.total_itens:
                         self.mapa = Mapa("grad05")
@@ -349,15 +364,6 @@ class Jogo:
                         if not self.cutscene_grad05_iniciada:
                             self.cutscene_grad05_iniciada = True
                             self.estado = "cutscene_grad05"
-
-                elif self.mapa.nome == "grad05":
-                    # Grad05 -> corredor 2
-                    if self.jogador.posicao.x <= 0:
-                        self.mapa = Mapa("corredor2_cin")
-                        self.obstaculos = self.mapa.obstaculos
-
-                        self.jogador.posicao.x = 880
-                        self.jogador.posicao.y = 350
 
                 
                 self.tela.fill((15, 18, 28))
@@ -401,11 +407,16 @@ class Jogo:
                 # Renderização do Levi in-game
                 self.jogador.desenhar(self.tela)
 
-                 # contador de itens coletados
+                # contador de itens coletados
+                deslocamento_hud = 0
+
+                if self.mapa.nome == "hall_cin":
+                    deslocamento_hud = 716
+                
                 pygame.draw.rect(
                     self.tela,
                     (30, 30, 40),
-                    (12, 10, 220, 146),
+                    (12 + deslocamento_hud, 10, 220, 146),
                     border_radius=10
                 )
                 
@@ -413,7 +424,7 @@ class Jogo:
                     f"Itens: {len(self.itens_coletados)}/{self.total_itens}", 
                     True, (255, 215, 0)
                 )
-                self.tela.blit(contador, (26, 20))
+                self.tela.blit(contador, (26 + deslocamento_hud, 20))
 
                 itens_hud = [
                     ("Crachá", (255, 215, 0), self.cracha, self.tem_cracha),
@@ -425,7 +436,7 @@ class Jogo:
                     nome, cor, item, coletado = itens_hud[i]
                 
                     icone = pygame.Rect(0, 0, item.width, item.height)
-                    icone.center = (42, 64 + i * 34)
+                    icone.center = (42 + deslocamento_hud, 64 + i * 34)
 
 
                     if nome in self.imagens_itens:
@@ -450,7 +461,7 @@ class Jogo:
                     texto = self.fonte_itens.render(
                         f"{nome}: {quantidade}/ 1", True, cor_texto
                     )
-                    self.tela.blit(texto, (66, 64 + i * 34 - texto.get_height() // 2))
+                    self.tela.blit(texto, (66 + deslocamento_hud, 64 + i * 34 - texto.get_height() // 2))
 
                 # Mensagem de bloqueio se o jogador tentar entrar no grad05 sem coletar todos os itens
                 if self.mapa.nome == "corredor2_cin" and len(self.itens_coletados) < self.total_itens:
@@ -497,13 +508,23 @@ class Jogo:
                     self.tela.blit(linha2, (480 - linha2.get_width() // 2, 382))
                     self.tela.blit(linha3, (480 - linha3.get_width() // 2, 424))
 
+                    aviso_espaco = self.fonte_itens.render(
+                        "Pressione ESPAÇO para continuar...",
+                        True, (180, 180, 180)
+                    )
+
+                    self.tela.blit(
+                        aviso_espaco,
+                        aviso_espaco.get_rect(center=(480, 470))
+                    )
+
                 # Exibição da mensagem na tela de bloqueio do smartphone
                 if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
 
                     pygame.draw.rect(
                         self.tela,
                         (25, 30, 45),
-                        (120, 130, 720, 300),
+                        (120, 160, 720, 300),
                         border_radius=12
                     )
 
@@ -521,9 +542,19 @@ class Jogo:
                         )
 
                         x = 480 - texto.get_width() // 2
-                        y = 165 + i * 48
+                        y = 195 + i * 48
 
                         self.tela.blit(texto, (x, y))
+
+                    aviso_espaco = self.fonte_itens.render(
+                        "Pressione ESPAÇO para continuar...",
+                        True, (180, 180, 180)
+                    )
+
+                    self.tela.blit(
+                        aviso_espaco,
+                        aviso_espaco.get_rect(center=(480, 438))
+                    )
                     
 
                 

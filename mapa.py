@@ -25,11 +25,13 @@ class Mapa:
         elif self.nome == "hall_cin":
            # Obstáculos da recepcao e do hall
            self.obstaculos = [
-              pygame.Rect(0, 0, 960, 90),
-              pygame.Rect(0, 450, 960, 90),
-              pygame.Rect(170, 110, 180, 65),
-              pygame.Rect(620, 315, 50, 75)
-        ]
+               pygame.Rect(0, 0, 80, 90),
+               pygame.Rect(0, 450, 420, 90),
+               pygame.Rect(170, 110, 180, 65),
+               pygame.Rect(620, 315, 50, 75),
+               pygame.Rect(200, 0, 760, 90),
+               pygame.Rect(540, 450, 420, 90)
+           ]
             
         elif self.nome == "corredor1_cin":
             # Corredor obstruído à esquerda do hall
@@ -45,9 +47,10 @@ class Mapa:
         elif self.nome == "jardim_interno":
            # obstáculos do jardim
            self.obstaculos = [
-              pygame.Rect(0, 0, 960, 90),
+              pygame.Rect(0, 0, 420, 90),
               pygame.Rect(0, 450, 960, 90),
-              pygame.Rect(420, 230, 120, 60)
+              pygame.Rect(420, 230, 120, 60),
+              pygame.Rect(540, 0, 420, 90)
         ]
 
         elif self.nome == "corredor2_cin":
@@ -170,36 +173,65 @@ class Mapa:
               self.obstaculos[2]
            )
 
-           return
-
-        if self.nome == "hall_cin":
-           #piso do hall
-           tela.fill((170, 173, 176))
-
-           # paredes
            pygame.draw.rect(
-              tela, (110,115, 122),
-              self.obstaculos[0]
-           )
-
-           pygame.draw.rect(
-              tela, (110, 115, 122),
-              self.obstaculos[1]
-           )
-
-           # Balcão da recepção
-           pygame.draw.rect(
-              tela, (125, 85, 65),
-              self.obstaculos[2]
-           )
-
-           # pilar 
-           pygame.draw.rect(
-              tela, (90, 95, 105),
+              tela, (95, 95, 95),
               self.obstaculos[3]
            )
 
            return
+
+        if self.nome == "hall_cin":
+          tela.fill((170, 173, 176))
+
+          # Paredes
+          pygame.draw.rect(
+             tela, (110, 115, 122),
+             self.obstaculos[0]
+           )
+         
+          pygame.draw.rect(
+             tela, (110, 115, 122),
+             self.obstaculos[1]
+           )
+
+         # Balcão da recepção
+          pygame.draw.rect(
+             tela, (125, 85, 65),
+             self.obstaculos[2]
+           )
+
+         # Pilar
+          pygame.draw.rect(
+             tela, (90, 95, 105),
+             self.obstaculos[3]
+           )
+
+           # Complementos das paredes
+          pygame.draw.rect(
+              tela, (110, 115, 122),
+              self.obstaculos[4]
+           )
+
+          pygame.draw.rect(
+              tela, (110, 115, 122),
+              self.obstaculos[5]
+           )
+
+           # Catracas
+
+          pygame.draw.rect(
+             tela, (50, 50, 55), 
+             (80, 40, 12, 40)
+           )
+
+          pygame.draw.rect(
+             tela,
+             (50, 50, 55),
+             (188, 40, 12, 40)
+           )
+            
+           
+          return
         
         if self.nome == "entrada_cin":
         
