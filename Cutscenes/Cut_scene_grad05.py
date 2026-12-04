@@ -78,6 +78,9 @@ class CutsceneGrad05:
     "PV: Eu queria estar sonhando... "
     "mas isso está vívido até demais.",
 
+    "MJ: Ele parecia uma figura divina, "
+    "só que, ao mesmo tempo, assustadoramente diabólica.",
+
     "AH: Eu não quero morrer.",
 
     "SM: TODOS AQUI PRESENTES!",
@@ -606,7 +609,8 @@ class CutsceneGrad05:
             "Flagelo Fulgurante",
             "PV",
             "AH",
-            "SM"
+            "SM",
+            "MJ"
         ]
 
         for personagem in personagens:
