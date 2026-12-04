@@ -155,6 +155,10 @@ class Jogo:
                         elif acao == "sair":
                             self.rodando = False
 
+                    elif evento.key == pygame.K_SPACE and self.estado == "inicio":
+                        self.mostrar_jornal_ate = 0
+                        self.mostrar_smartphone_ate = 0
+
                     elif evento.key == pygame.K_g:
                         self.estado = "game_over"
 
@@ -175,7 +179,7 @@ class Jogo:
                             if jogador_rect.colliderect(area_interacao):
                                 self.smartphone_lido = True
                                 self.itens_coletados.append(("Smartphone", (35, 40, 55), self.smartphone))
-                                self.mostrar_smartphone_ate = pygame.time.get_ticks() + 12000
+                                self.mostrar_smartphone_ate = pygame.time.get_ticks() + 7000
                                 self.sons.tocar("celular")
 
             if self.estado == "menu":
@@ -235,7 +239,7 @@ class Jogo:
                     if jogador_rect.colliderect(self.jornal):
                         self.tem_jornal = True
                         self.itens_coletados.append(("Jornal", (235, 235, 235), self.jornal))
-                        self.mostrar_jornal_ate = pygame.time.get_ticks() + 10000
+                        self.mostrar_jornal_ate = pygame.time.get_ticks() + 5000
                         self.sons.tocar("jornal")
 
                 # transição de mapas
@@ -497,13 +501,23 @@ class Jogo:
                     self.tela.blit(linha2, (480 - linha2.get_width() // 2, 382))
                     self.tela.blit(linha3, (480 - linha3.get_width() // 2, 424))
 
+                    aviso_espaco = self.fonte_itens.render(
+                        "Pressione ESPAÇO para continuar...",
+                        True, (180, 180, 180)
+                    )
+
+                    self.tela.blit(
+                        aviso_espaco,
+                        aviso_espaco.get_rect(center=(480, 470))
+                    )
+
                 # Exibição da mensagem na tela de bloqueio do smartphone
                 if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
 
                     pygame.draw.rect(
                         self.tela,
                         (25, 30, 45),
-                        (120, 130, 720, 300),
+                        (120, 160, 720, 300),
                         border_radius=12
                     )
 
@@ -521,9 +535,19 @@ class Jogo:
                         )
 
                         x = 480 - texto.get_width() // 2
-                        y = 165 + i * 48
+                        y = 195 + i * 48
 
                         self.tela.blit(texto, (x, y))
+
+                    aviso_espaco = self.fonte_itens.render(
+                        "Pressione ESPAÇO para continuar...",
+                        True, (180, 180, 180)
+                    )
+
+                    self.tela.blit(
+                        aviso_espaco,
+                        aviso_espaco.get_rect(center=(480, 438))
+                    )
                     
 
                 
