@@ -27,6 +27,7 @@ class TestColetaveis(unittest.TestCase):
 
         saida = pygame.event.Event(pygame.QUIT)
 
+      with patch("pygame.quit"):
         with patch("pygame.event.get",
                    side_effect=[list(eventos), [saida]]):
             with patch("pygame.key.get_pressed",
