@@ -27,15 +27,12 @@ class TestColetaveis(unittest.TestCase):
 
         saida = pygame.event.Event(pygame.QUIT)
 
-      with patch("pygame.quit"):
-        with patch("pygame.event.get",
-                   side_effect=[list(eventos), [saida]]):
-            with patch("pygame.key.get_pressed",
-                       return_value=defaultdict(bool)):
-                self.jogo.executar()
-
-        pygame.init()
-        self.jogo.tela = pygame.display.set_mode((960, 540))
+        with patch("pygame.quit"):
+          with patch("pygame.event.get",
+                     side_effect=[list(eventos), [saida]]):
+              with patch("pygame.key.get_pressed",
+                         return_value=defaultdict(bool)):
+                  self.jogo.executar()
 
     def coletar_cracha(self):
         self.posicionar("exterior_cin", 520, 300)
