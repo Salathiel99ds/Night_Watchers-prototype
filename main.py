@@ -1,10 +1,10 @@
 # Bibliotecas Pygame para Night Watchers
 import pygame 
 import os
-from game_over import TelaMorte
-from tela_vitoria import TelaVitoria 
-from tela_tutorial import TelaTutorial
-from tela_start import TelaStart
+from Telas.game_over import TelaMorte
+from Telas.tela_vitoria import TelaVitoria 
+from Telas.tela_tutorial import TelaTutorial
+from Telas.tela_start import TelaStart
 from personagens.jogador import Jogador 
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
