@@ -40,4 +40,4 @@ jobs:
         run: python -c "from Telas.game_over import TelaMorte; from Telas.tela_vitoria import TelaVitoria; from Telas.tela_tutorial import TelaTutorial; from Telas.tela_start import TelaStart"
 
       - name: Executar testes automatizados
-        run: python -m unittest discover -v
+        run: python -m unittest discover -s Testes -v 
