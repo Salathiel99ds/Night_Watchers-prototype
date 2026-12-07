@@ -18,17 +18,22 @@ class CutSceneMarcoZero:
         self.dialogos_iniciais = [
             ("Levi", "Mesmo conhecendo as habilidades dele, ele ainda consegue me surpreender."),
             ("Levi", "É bom estar no seu lar mais uma vez, não é?"),
-            ("Flagelo Fulgurante", "É admirável o quannto esta cidade mudou desde os tempos que eu conheci."),
+            ("Flagelo Fulgurante", "É admirável o quanto esta cidade mudou desde os tempos que eu conheci."),
             ("Levi", "Você desviou da minha pergunta."),
             ("Flagelo Fulgurante", "Você é um moleque atrevido demais pro meu gosto.") 
         ]
 
         # Memento mortem
         self.dialogo_final = [
-            ("Flagelo Fulgurante", "Eu... Perdi..."),
-            ("Flagelo Fulgurante", "Mesmo resistindo há 5 seculos, eu fui derrotado..."),
-            ("Flagelo Fulgurante", "Eu fracassei em tudo, fui usado pelos governos dessa nação, eu os eliminei e nada adiantou..."),
-            ("Fagelo Fulgurante", "A única coisa que posso dizer é...")
+            ("Flagelo Fulgurante", "Eu... perdi..."),
+            ("Flagelo Fulgurante", "Mesmo resistindo há cinco séculos, eu fui derrotado..."),
+            ("Flagelo Fulgurante", "Eu fracassei em tudo, fui usado pelos governos dessa nação. Mesmo eliminando aqueles bastardos, nada adiantou..."),
+            ("Flagelo Fulgurante", "Perante as eras, minha fúria se confundiu com as instituições e a sociedade desta terra... contudo..."),
+            ("Flagelo Fulgurante", "Os Pivôs americano, persa, turco e chinês... apesar das contradições de suas respectivas nações, conseguiram encontrar motivos para se orgulharem de suas civilizações."),
+            ("Flagelo Fulgurante", "Enquanto eu criei um rastro de morticínio e devastação por crer que sua dissolução seria mais benéfica."),
+            ("Flagelo Fulgurante", "Pedro...  mesmo destronado e exilado, ainda desejou paz e prosperidade a essa terra antes da morte chegar."),
+            ("Flagelo Fulgurante", "Agora a catástrofe já foi consumada. Se ainda tiver uma segunda chance de viver no pós-vida, eu ainda vou querer saber das consequências resultantes desta vida que tive."),
+            ("Flagelo Fulgurante", "A única coisa que posso dizer é...")
             
         ]
 
