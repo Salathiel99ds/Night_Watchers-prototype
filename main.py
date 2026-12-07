@@ -23,6 +23,7 @@ class Jogo:
 
         self.relogio = pygame.time.Clock()
         self.fps = 144
+        self.mostrar_fps = False
         self.rodando = True
         self.estado = "menu"
 
@@ -105,9 +106,21 @@ class Jogo:
     def executar(self):
         while self.rodando:
             dt = self.relogio.tick(self.fps)/1000
+
+            if self.mostrar_fps:
+                pygame.display.set_caption(
+                    f"Night Watchers | FPS: {self.relogio.get_fps():.1f}"
+               )
+
             for evento in pygame.event.get():
                 if evento.type == pygame.QUIT:
                     self.rodando = False
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F3:
+                    self.mostrar_fps = not self.mostrar_fps
+
+                    if not self.mostrar_fps:
+                        pygame.display.set_caption("Night Watchers")
 
                 elif self.estado == "menu":
                     selecao_anterior = self.tela_start.selecionada
