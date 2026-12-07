@@ -144,6 +144,35 @@ class TestCombate(unittest.TestCase):
         self.combate.ativar_barricades()
         self.assertFalse(self.combate.barricades_ativo)
 
+    def test_sign_apos_derrota(self):
+        self.aproximar()
+        self.combate.vida_flagelo = 0
+        self.combate.usar_sign()
+        self.assertEqual(self.combate.vida_flagelo, 0)
+
+    def test_ataque_apos_monologo(self):
+        self.aproximar()
+        self.combate.vida_flagelo = 0
+        self.combate.monologo_iniciado = True
+
+        evento = pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.K_j
+        )
+
+        self.combate.processar_evento(evento)
+        self.assertEqual(self.combate.vida_flagelo, 0)
+        self.assertEqual(self.combate.recarga_sign, 0)
+
+    def test_barricades_apos_derrota(self):
+        self.combate.vida_flagelo = 0
+        self.combate.vida_levi = 30
+
+        evento = pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.K_l
+        )
+
+        self.combate.processar_evento(evento)
+        self.assertFalse(self.combate.barricades_ativo)
 
 if __name__ == "__main__":
     unittest.main()

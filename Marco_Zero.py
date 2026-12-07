@@ -177,6 +177,9 @@ class MarcoZero:
         if self.cutscene.ativa:
             self.cutscene.processar_evento(evento)
             return
+
+        if self.vida_flagelo <= 0 or self.monologo_iniciado:
+            return
         
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_j:
@@ -292,6 +295,9 @@ class MarcoZero:
 
     
     def usar_sign(self):
+        if self.vida_flagelo <= 0 or self.monologo_iniciado:
+            return
+
         if self.recarga_sign > 0 or self.defendendo:
             return
 
