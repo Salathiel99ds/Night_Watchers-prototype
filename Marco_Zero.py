@@ -260,7 +260,6 @@ class MarcoZero:
             self.tempo_preparacao = 0.6       
 
     def ativar_barricades(self):
-        print("L Pressionado, vida:" + str(self.vida_levi))
         if (
             0 < self.vida_levi <= 30
             and not self.barricades_ativo
@@ -272,7 +271,6 @@ class MarcoZero:
          self.tempo_barricades = 3
          self.toques_barricades = 0
          self.sons.tocar("barricades")
-         print("Barricades ativado!") 
 
     def atualizar_barricades(self, dt):
         if self.barricades_ativo:
