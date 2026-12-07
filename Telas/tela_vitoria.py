@@ -32,7 +32,7 @@ class TelaVitoria:
 
         # título
         titulo = self.fonte_titulo.render(
-            "YOU WIN", True, cor_titulo
+            "VOCÊ VENCEU!", True, cor_titulo
         )
         tela.blit(
             titulo,
