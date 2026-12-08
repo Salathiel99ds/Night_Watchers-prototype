@@ -103,6 +103,10 @@ class MarcoZero:
         self.vida_levi = 100
         self.levi_atigindo_ate = 0
 
+        # Fase dos combate
+        self.fase_flagelo = 1
+        self.dano_sign = 8
+
         self.fonte_hud = pygame.font.Font(None, 26)
 
         # Sistema de combate
@@ -257,16 +261,31 @@ class MarcoZero:
 
         elif self.recarga_flagelo <= 0:
             self.preparando_ataque = True
-            self.tempo_preparacao = 0.6       
+            self.tempo_preparacao = 0.6
 
-    def ativar_barricades(self):
-        if (
-            0 < self.vida_levi <= 30
+    def iniciar_segunda_fase(self):
+        if self.fase_flagelo == 1:
+            self.fase_flagelo = 2
+            self.vida_flagelo = 100
+            self.dano_flagelo = 20
+            self.dano_sign = 12
+            self.velocidade_flagelo = 150
+
+            self.preparando_ataque = False
+            self.tempo_preparacao = 0
+            self.recarga_flagelo = 0 
+
+    def pode_usar_barricades(self):
+        return (
+            self.fase_flagelo == 2
+            and 0 < self.vida_flagelo <= 25
+            and 0 < self.vida_levi <= 10
             and not self.barricades_ativo
             and not self.barricades_usado
-        ):
-        
+        )      
 
+    def ativar_barricades(self):
+        if self.pode_usar_barricades():
          self.barricades_ativo = True
          self.tempo_barricades = 3
          self.toques_barricades = 0
@@ -306,7 +325,19 @@ class MarcoZero:
         self.sons.tocar("ataque_levi")
 
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
-            self.vida_flagelo = max(self.vida_flagelo - 8, 40)
+            if self.fase_flagelo == 1:
+                self.vida_flagelo = max(
+                    self.vida_flagelo - self.dano_sign, 0
+                )
+
+                if self.vida_flagelo == 0:
+                    self.iniciar_segunda_fase()
+
+            else:
+                self.vida_flagelo = max(
+                  self.vida_flagelo - self.dano_sign, 1
+                )
+
             self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
 
 
@@ -986,10 +1017,17 @@ class MarcoZero:
         nome_levi = self.fonte_hud.render(
                 "Levi", True, (230, 230, 230)
         )
+
+        if self.fase_flagelo == 1:
+            nome_flagelo = self.fonte_hud.render(
+                "Flagelo - Fase Humana", True, (230, 230, 230)
         
-        nome_flagelo = self.fonte_hud.render(
-                "Flagelo Fulgurante", True, (230, 230, 230)
         )
+        else:
+            nome_flagelo =  self.fonte_hud.render(
+                "Flagelo - Fase vampirica", True, (230, 30, 60)
+            )
+        
 
         # Efeito visual (sign)
         agora = pygame.time.get_ticks()
@@ -1012,11 +1050,7 @@ class MarcoZero:
         self.tela.blit(nome_flagelo, (largura - 220, 35))
 
         # Disponibilidade de Barricades
-        if (
-            0 < self.vida_levi <= 30
-            and not self.barricades_ativo
-            and not self.barricades_usado
-        ):
+        if self.pode_usar_barricades():
             aviso = self.fonte_hud.render(
                 "BARRICADES DISPONÍVEL! Pressione L para ativar",
                 True,
