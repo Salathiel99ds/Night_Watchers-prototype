@@ -111,6 +111,7 @@ class MarcoZero:
 
         # Sistema de combate
         self.defendendo = False
+        self.cargas_ftll = 2
         self.recarga_sign = 0
         self.mostrar_golpe_ate = 0
         self.angulo_golpe = 0
@@ -155,7 +156,10 @@ class MarcoZero:
         
         teclas = pygame.key.get_pressed()
         self.recarga_sign = max(self.recarga_sign - dt, 0)
-        self.defendendo = teclas[pygame.K_k]
+        self.defendendo = (
+            teclas[pygame.K_k]
+            and self.cargas_ftll > 0
+        )
 
         if self.defendendo:
             self.jogador.velocidade = 120
@@ -219,19 +223,25 @@ class MarcoZero:
 
             if self.tempo_preparacao <= 0:
                 self.preparando_ataque = False
-                self.recarga_flagelo = 1.5
+                self.recarga_flagelo = (
+                    1.5 if self.fase_flagelo == 1 else 0.9
+                )
 
                 self.sons.tocar("ataque_flagelo")
 
 
                 if distancia <= self.alcance_flagelo:
-                    if not self.defendendo:
+                    if not self.defendendo or self.cargas_ftll <= 0:
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
                         
                         self.sons.tocar("impacto_flagelo")
                     else:
+                        self.cargas_ftll -= 1
                         self.sons.tocar("defesa")
+
+                        if self.cargas_ftll == 0:
+                            self.defendendo = False
             return
 
         if distancia > self.alcance_flagelo:
@@ -261,15 +271,19 @@ class MarcoZero:
 
         elif self.recarga_flagelo <= 0:
             self.preparando_ataque = True
-            self.tempo_preparacao = 0.6
+            self.tempo_preparacao = (
+                0.6 if self.fase_flagelo == 1 else 0.4
+            )
 
     def iniciar_segunda_fase(self):
         if self.fase_flagelo == 1:
             self.fase_flagelo = 2
             self.vida_flagelo = 100
-            self.dano_flagelo = 20
+            self.dano_flagelo = 19
             self.dano_sign = 12
             self.velocidade_flagelo = 150
+            self.cargas_ftll = 1
+            self.defendendo = False
 
             self.preparando_ataque = False
             self.tempo_preparacao = 0
@@ -1000,6 +1014,23 @@ class MarcoZero:
                 3
             )
 
+        # Contador de FTLL
+        limite_ftll = 2 if self.fase_flagelo == 1 else 1
+
+        cor_ftll = (
+            (70, 160, 255)
+            if self.cargas_ftll > 0
+            else (150, 150, 150)
+        )
+
+        texto_ftll = self.fonte_hud.render(
+            f"FTLL: {self.cargas_ftll}/{limite_ftll}",
+            True,
+            cor_ftll
+        )
+
+        self.tela.blit(texto_ftll, (20, 85))
+
         # Barra de vida do Levi
         pygame.draw.rect(self.tela, (45, 45, 45),
                     (20, 60, 200, 18))
@@ -1050,11 +1081,29 @@ class MarcoZero:
         self.tela.blit(nome_flagelo, (largura - 220, 35))
 
         # Disponibilidade de Barricades
-        if self.pode_usar_barricades():
+        if not self.barricades_ativo:
+            if self.barricades_usado:
+
+             mensagem = "BARRICADES USADO!"
+             cor = (150, 150, 150)
+
+            elif self.pode_usar_barricades():
+                mensagem = "BARRICADES DISPONÍVEL! Pressione L"
+                cor = (255, 255, 0)
+
+            elif self.fase_flagelo == 1:
+                mensagem = "BARRICADES [L] - Bloquado na fase humana"
+                cor = (150, 150, 150)
+
+            else:
+                mensagem = (
+                    "BARRICADES [L] - "
+                    "Levi: HP <= 10 | Flagelo: HP <= 25"
+                )
+                cor = (220, 220, 220)
+
             aviso = self.fonte_hud.render(
-                "BARRICADES DISPONÍVEL! Pressione L para ativar",
-                True,
-                (255, 215, 0)
+                mensagem, True, cor
             )
 
             self.tela.blit(
