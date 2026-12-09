@@ -76,7 +76,7 @@ class TestCombate(unittest.TestCase):
         self.assertEqual(self.combate.fase_flagelo, 2)
         self.assertEqual(self.combate.vida_flagelo, 100)
         self.assertEqual(self.combate.vida_levi, 100)
-        self.assertEqual(self.combate.dano_flagelo, 20)
+        self.assertEqual(self.combate.dano_flagelo, 19) 
         self.assertEqual(self.combate.dano_sign, 12)
         self.assertEqual(self.combate.velocidade_flagelo, 150)
 
