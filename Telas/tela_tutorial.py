@@ -168,6 +168,8 @@ class TelaTutorial:
                 self.bloqueios += 1
                 if self.bloqueios >= 2:
                     self.etapa = 3
+                    self.vida_levi = 10
+                    self.vida_inimigo = 25
         else:
             self.vida_levi = max(self.vida_levi - 15, 10)
             self.levi_atingido_ate = pygame.time.get_ticks() + 150
@@ -181,7 +183,11 @@ class TelaTutorial:
         self.mostrar_golpe_ate = pygame.time.get_ticks() + 120
 
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
-            self.vida_inimigo = max(self.vida_inimigo - 8, 40)
+            if self.etapa == 3:
+                self.vida_inimigo = max(self.vida_inimigo -8, 1)
+            else:
+                self.vida_inimigo = max(self.vida_inimigo - 8, 40)
+
             self.inimigo_atingido_ate = pygame.time.get_ticks() + 150
 
             if self.etapa == 1:
@@ -190,8 +196,14 @@ class TelaTutorial:
                     self.etapa = 2
 
     def usar_barricades(self):
-        if self.vida_levi > 30:
-            self.mostrar_aviso("Barricades indisponível: Levi precisa estar com 30% de vida ou menos.")
+        if not (0 < self.vida_levi <= 10):
+            self.mostrar_aviso("Barricades indisponível: Levi precisa estar com 10 HP de vida ou menos.")
+            return
+
+        if not (0 < self.vida_inimigo <= 25):
+            self.mostrar_aviso(
+                "O inimigo precisa estar com 25 HP ou menos"
+            )
             return
 
         self.qte_ativo = True
@@ -265,7 +277,11 @@ class TelaTutorial:
         elif self.etapa == 4:
             self.desenhar_caixa(tela, "TUTORIAL CONCLUÍDO", [
                 "O stickman foi derrotado!",
-                "Pressione ENTER para voltar ao menu"
+                "Mas o Flagelo Fulgurante não irá poupá-lo.",
+                "Na segunda fase, Sign não o finaliza.", 
+                "Apenas Barricades consegue o matar definitivamente.",
+                "Pressione ENTER para voltar ao menu...",
+                "e saiba o que fazer na hora do combate."
             ])
 
         if self.qte_ativo:
@@ -316,7 +332,7 @@ class TelaTutorial:
             texto = f"Segure K quando o stickman ficar vermelho. Bloqueios: {self.bloqueios}/2"
         elif self.etapa == 3:
             titulo = "ATAQUE ESPECIAL (BARRICADES)"
-            texto = "Com Levi em 30% de vida ou menos, aperte L para uma sequência de golpes."
+            texto = "Com Levi em 10 de HP ou menos, e o seu adversário em até 25 de HP, aperte L e depois ESPAÇO repetidamente."
         else:
             return
 
@@ -327,7 +343,7 @@ class TelaTutorial:
         tela.blit(linha2, linha2.get_rect(center=(480, 512)))
 
     def desenhar_caixa(self, tela, titulo, linhas):
-        pygame.draw.rect(tela, (30, 30, 40), (180, 120, 600, 300), border_radius=10)
+        pygame.draw.rect(tela, (30, 30, 40), (180, 120, 600, 330), border_radius=10)
 
         texto_titulo = self.fonte_titulo.render(titulo, True, (255, 215, 0))
         tela.blit(texto_titulo, texto_titulo.get_rect(center=(480, 165)))
