@@ -58,6 +58,69 @@ class MarcoZero:
 
             self.sprites_flagelo_andando.append(imagem)
 
+        # Sprites da segunda fase do Flagelo
+        self.sprite_flagelo_vampiro = self.sprite_flagelo
+        self.sprites_flagelo_vampiro_andando = (
+            self.sprites_flagelo_andando
+        )
+
+        pasta_vampiro = os.path.join(
+            os.path.dirname(os.path.dirname(
+                os.path.dirname(caminho_flagelo)
+            )),
+            "vampiro"
+        )
+
+        caminho_vampiro = os.path.join(
+            pasta_vampiro, "parado", "0.png"
+        )
+
+        if os.path.isfile(caminho_vampiro):
+            imagem = pygame.image.load(
+                caminho_vampiro
+            ).convert_alpha()
+
+            proporcao = 85 / imagem.get_height()
+            largura = int(imagem.get_width() * proporcao)
+
+            self.sprite_flagelo_vampiro = (
+                pygame.transform.smoothscale(
+                    imagem, (largura, 85)
+                )
+            )
+
+        pasta_vampiro_andando = os.path.join(
+            pasta_vampiro, "andando"
+        )
+
+        if all(
+            os.path.isfile(os.path.join(
+                pasta_vampiro_andando, f"{i}.png"
+            ))
+            for i in range(6)
+        ):
+            self.sprites_flagelo_vampiro_andando = []
+
+            for i in range(6):
+                caminho = os.path.join(
+                    pasta_vampiro_andando, f"{i}.png"
+                )
+
+                imagem = pygame.image.load(
+                    caminho
+                ).convert_alpha()
+
+                proporcao = 85 / imagem.get_height()
+                largura = int(imagem.get_width() * proporcao)
+
+                imagem = pygame.transform.smoothscale(
+                    imagem, (largura, 85)
+                )
+
+                self.sprites_flagelo_vampiro_andando.append(
+                    imagem
+                )
+
         self.flagelo_andando = False
         self.quadro_flagelo = 0
         self.tempo_animacao_flagelo = 0
@@ -889,12 +952,21 @@ class MarcoZero:
 
         self.jogador.desenhar(self.tela)
 
+        if self.fase_flagelo == 2:
+            sprite_parado = self.sprite_flagelo_vampiro
+            sprites_andando = self.sprites_flagelo_vampiro_andando
+
+        else:
+            sprite_parado = self.sprite_flagelo
+            sprites_andando = self.sprites_flagelo_vampiro_andando
+
         if self.flagelo_andando:
-            imagem_flagelo = self.sprites_flagelo_andando[
+            imagem_flagelo = sprites_andando[
                 self.quadro_flagelo
             ]
+
         else:
-            imagem_flagelo = self.sprite_flagelo
+            imagem_flagelo = sprite_parado
 
         if self.centro_jogador().x < self.flagelo.centerx:
             imagem_flagelo = pygame.transform.flip(
