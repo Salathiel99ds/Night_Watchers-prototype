@@ -25,7 +25,9 @@ class TestCombate(unittest.TestCase):
         self.combate.tempo_preparacao = 0.1
 
     def ativar_especial(self):
-        self.combate.vida_levi = 30
+        self.combate.iniciar_segunda_fase()
+        self.combate.vida_flagelo = 25
+        self.combate.vida_levi = 10
         self.combate.ativar_barricades()
 
     def test_vida_inicial_levi(self):
@@ -60,11 +62,36 @@ class TestCombate(unittest.TestCase):
         self.combate.usar_sign()
         self.assertEqual(self.combate.vida_flagelo, 100)
 
-    def test_sign_limite_vida(self):
+    def test_sign_sem_limite_fase_humana(self):
         self.aproximar()
         self.combate.vida_flagelo = 44
         self.combate.usar_sign()
-        self.assertEqual(self.combate.vida_flagelo, 40)
+        self.assertEqual(self.combate.vida_flagelo, 36)
+
+    def test_trasformacao_flagelo(self):
+        self.aproximar()
+        self.combate.vida_flagelo = 8
+        self.combate.usar_sign()
+
+        self.assertEqual(self.combate.fase_flagelo, 2)
+        self.assertEqual(self.combate.vida_flagelo, 100)
+        self.assertEqual(self.combate.vida_levi, 100)
+        self.assertEqual(self.combate.dano_flagelo, 19) 
+        self.assertEqual(self.combate.dano_sign, 12)
+        self.assertEqual(self.combate.velocidade_flagelo, 150)
+
+    def test_sign_dano_segunda_fase(self):
+        self.aproximar()
+        self.combate.iniciar_segunda_fase()
+        self.combate.usar_sign()
+        self.assertEqual(self.combate.vida_flagelo, 88)
+
+    def test_sign_limite_segunda_Fase(self):
+        self.aproximar()
+        self.combate.iniciar_segunda_fase()
+        self.combate.vida_flagelo = 5
+        self.combate.usar_sign()
+        self.assertEqual(self.combate.vida_flagelo, 1)
 
     def test_flagelo_aproximacao(self):
         distancia = self.combate.centro_jogador().distance_to(
@@ -173,6 +200,33 @@ class TestCombate(unittest.TestCase):
 
         self.combate.processar_evento(evento)
         self.assertFalse(self.combate.barricades_ativo)
+
+    def test_barricades_bloqueado_fase_humana(self):
+        self.combate.vida_flagelo = 25
+        self.combate.vida_levi = 25
+        self.combate.ativar_barricades()
+        self.assertFalse(self.combate.barricades_ativo)
+
+    def test_barricades_flagelo_vida_alta(self):
+        self.combate.iniciar_segunda_fase()
+        self.combate.vida_flagelo = 26
+        self.combate.vida_levi = 25
+        self.combate.ativar_barricades()
+        self.assertFalse(self.combate.barricades_ativo)
+
+    def test_barricades_levi_vida_alta(self):
+        self.combate.iniciar_segunda_fase()
+        self.combate.vida_flagelo = 25
+        self.combate.vida_levi = 26
+        self.combate.ativar_barricades()
+        self.assertFalse(self.combate.barricades_ativo)
+
+    def test_transformacao_sem_repeticao(self):
+        self.combate.iniciar_segunda_fase()
+        self.combate.vida_flagelo = 20
+        self.combate.iniciar_segunda_fase()
+        self.assertEqual(self.combate.vida_flagelo, 20)
+
 
 if __name__ == "__main__":
     unittest.main()

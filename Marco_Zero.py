@@ -103,10 +103,15 @@ class MarcoZero:
         self.vida_levi = 100
         self.levi_atigindo_ate = 0
 
+        # Fase dos combate
+        self.fase_flagelo = 1
+        self.dano_sign = 8
+
         self.fonte_hud = pygame.font.Font(None, 26)
 
         # Sistema de combate
         self.defendendo = False
+        self.cargas_ftll = 2
         self.recarga_sign = 0
         self.mostrar_golpe_ate = 0
         self.angulo_golpe = 0
@@ -151,7 +156,10 @@ class MarcoZero:
         
         teclas = pygame.key.get_pressed()
         self.recarga_sign = max(self.recarga_sign - dt, 0)
-        self.defendendo = teclas[pygame.K_k]
+        self.defendendo = (
+            teclas[pygame.K_k]
+            and self.cargas_ftll > 0
+        )
 
         if self.defendendo:
             self.jogador.velocidade = 120
@@ -215,19 +223,25 @@ class MarcoZero:
 
             if self.tempo_preparacao <= 0:
                 self.preparando_ataque = False
-                self.recarga_flagelo = 1.5
+                self.recarga_flagelo = (
+                    1.5 if self.fase_flagelo == 1 else 0.9
+                )
 
                 self.sons.tocar("ataque_flagelo")
 
 
                 if distancia <= self.alcance_flagelo:
-                    if not self.defendendo:
+                    if not self.defendendo or self.cargas_ftll <= 0:
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
                         
                         self.sons.tocar("impacto_flagelo")
                     else:
+                        self.cargas_ftll -= 1
                         self.sons.tocar("defesa")
+
+                        if self.cargas_ftll == 0:
+                            self.defendendo = False
             return
 
         if distancia > self.alcance_flagelo:
@@ -257,16 +271,35 @@ class MarcoZero:
 
         elif self.recarga_flagelo <= 0:
             self.preparando_ataque = True
-            self.tempo_preparacao = 0.6       
+            self.tempo_preparacao = (
+                0.6 if self.fase_flagelo == 1 else 0.4
+            )
 
-    def ativar_barricades(self):
-        if (
-            0 < self.vida_levi <= 30
+    def iniciar_segunda_fase(self):
+        if self.fase_flagelo == 1:
+            self.fase_flagelo = 2
+            self.vida_flagelo = 100
+            self.dano_flagelo = 19
+            self.dano_sign = 12
+            self.velocidade_flagelo = 150
+            self.cargas_ftll = 1
+            self.defendendo = False
+
+            self.preparando_ataque = False
+            self.tempo_preparacao = 0
+            self.recarga_flagelo = 0 
+
+    def pode_usar_barricades(self):
+        return (
+            self.fase_flagelo == 2
+            and 0 < self.vida_flagelo <= 25
+            and 0 < self.vida_levi <= 10
             and not self.barricades_ativo
             and not self.barricades_usado
-        ):
-        
+        )      
 
+    def ativar_barricades(self):
+        if self.pode_usar_barricades():
          self.barricades_ativo = True
          self.tempo_barricades = 3
          self.toques_barricades = 0
@@ -306,7 +339,19 @@ class MarcoZero:
         self.sons.tocar("ataque_levi")
 
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
-            self.vida_flagelo = max(self.vida_flagelo - 8, 40)
+            if self.fase_flagelo == 1:
+                self.vida_flagelo = max(
+                    self.vida_flagelo - self.dano_sign, 0
+                )
+
+                if self.vida_flagelo == 0:
+                    self.iniciar_segunda_fase()
+
+            else:
+                self.vida_flagelo = max(
+                  self.vida_flagelo - self.dano_sign, 1
+                )
+
             self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
 
 
@@ -969,6 +1014,23 @@ class MarcoZero:
                 3
             )
 
+        # Contador de FTLL
+        limite_ftll = 2 if self.fase_flagelo == 1 else 1
+
+        cor_ftll = (
+            (70, 160, 255)
+            if self.cargas_ftll > 0
+            else (150, 150, 150)
+        )
+
+        texto_ftll = self.fonte_hud.render(
+            f"FTLL: {self.cargas_ftll}/{limite_ftll}",
+            True,
+            cor_ftll
+        )
+
+        self.tela.blit(texto_ftll, (20, 85))
+
         # Barra de vida do Levi
         pygame.draw.rect(self.tela, (45, 45, 45),
                     (20, 60, 200, 18))
@@ -986,10 +1048,17 @@ class MarcoZero:
         nome_levi = self.fonte_hud.render(
                 "Levi", True, (230, 230, 230)
         )
+
+        if self.fase_flagelo == 1:
+            nome_flagelo = self.fonte_hud.render(
+                "Flagelo - Fase Humana", True, (230, 230, 230)
         
-        nome_flagelo = self.fonte_hud.render(
-                "Flagelo Fulgurante", True, (230, 230, 230)
         )
+        else:
+            nome_flagelo =  self.fonte_hud.render(
+                "Flagelo - Fase vampirica", True, (230, 30, 60)
+            )
+        
 
         # Efeito visual (sign)
         agora = pygame.time.get_ticks()
@@ -1012,15 +1081,29 @@ class MarcoZero:
         self.tela.blit(nome_flagelo, (largura - 220, 35))
 
         # Disponibilidade de Barricades
-        if (
-            0 < self.vida_levi <= 30
-            and not self.barricades_ativo
-            and not self.barricades_usado
-        ):
+        if not self.barricades_ativo:
+            if self.barricades_usado:
+
+             mensagem = "BARRICADES USADO!"
+             cor = (150, 150, 150)
+
+            elif self.pode_usar_barricades():
+                mensagem = "BARRICADES DISPONÍVEL! Pressione L"
+                cor = (255, 255, 0)
+
+            elif self.fase_flagelo == 1:
+                mensagem = "BARRICADES [L] - Bloquado na fase humana"
+                cor = (150, 150, 150)
+
+            else:
+                mensagem = (
+                    "BARRICADES [L] - "
+                    "Levi: HP <= 10 | Flagelo: HP <= 25"
+                )
+                cor = (220, 220, 220)
+
             aviso = self.fonte_hud.render(
-                "BARRICADES DISPONÍVEL! Pressione L para ativar",
-                True,
-                (255, 215, 0)
+                mensagem, True, cor
             )
 
             self.tela.blit(
