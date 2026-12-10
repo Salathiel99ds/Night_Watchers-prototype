@@ -1,5 +1,27 @@
 
-# Night Watchers Prototype 
+<p align="center">
+  <img src="docs/imagens/banner.png" alt="Night Watchers - Arco Brasileiro" width="100%">
+</p>
+
+<h1 align="center">Night Watchers Prototype</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Pygame-2.6-2D9C3C" alt="Pygame">
+  <img src="https://img.shields.io/badge/testes-176%20aprovados-success" alt="Testes">
+  <a href="https://github.com/Salathiel99ds/Night_Watchers-prototype/actions/workflows/tests.yml"><img src="https://github.com/Salathiel99ds/Night_Watchers-prototype/actions/workflows/tests.yml/badge.svg" alt="Testes automatizados"></a>
+  <img src="https://img.shields.io/badge/CIn--UFPE-IP%202026.2-B22222" alt="CIn-UFPE">
+</p>
+
+<p align="center">
+  <a href="#sobre-o-jogo">Sobre</a> •
+  <a href="#jogabilidade">Jogabilidade</a> •
+  <a href="#controles-do-jogo">Controles</a> •
+  <a href="#sistema-de-combate">Combate</a> •
+  <a href="#capturas-de-tela">Capturas</a> •
+  <a href="#como-executar">Como executar</a> •
+  <a href="#divisão-das-responsabilidades">Equipe</a>
+</p>
 
 > "Este projeto é a primeira materialização de algo com que eu já sonhava há muito tempo..."
 
@@ -14,6 +36,23 @@ O protótipo adapta um pequeno trecho do universo de Night Watchers, mais especi
 A história se passa em Recife, tendo como principais cenários o Centro de Informática da UFPE e o Marco Zero. Durante a exploração, o jogador encontra objetos que contribuem tanto para a progressão do jogo quanto para a compreensão dos acontecimentos da narrativa.
 
 A ideia é apresentar parte desse universo por meio de uma experiência interativa, conciliando os conhecimentos adquiridos durante a disciplina com elementos de narrativa, ambientação e design de personagens.
+
+<p align="center">
+  <img src="docs/imagens/demo.gif" alt="Exploração do CIn e combate no Marco Zero" width="80%">
+  <br>
+  <sub>Exploração do CIn e combate contra o Flagelo no Marco Zero.</sub>
+</p>
+
+### Personagens
+
+<p align="center">
+  <img src="docs/imagens/personagens.png" alt="Levi e as duas fases do Flagelo Fulgurante" width="90%">
+</p>
+
+| Personagem | Descrição |
+| :--- | :--- |
+| **Levi** | Protagonista controlado pelo jogador, que explora o CIn e enfrenta o Flagelo no Marco Zero. |
+| **Flagelo Fulgurante** | Um dos onze Pivôs e chefe final do protótipo, que luta em duas fases: humana e vampírica. |
 
 ## Jogabilidade
 
@@ -34,25 +73,37 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 
 ### Controles do jogo
 
+**Exploração**
+
 | Tecla | Função |
 | :--- | :--- |
-| WASD ou setas direcionais | Movimentar Levi. |
-| E | Interagir com o smartphone. |
-| Espaço | Fechar mensagens dos coletáveis e avançar os diálogos. |
-| J | Executar o ataque Sign. |
-| K ou Q | Utilizar a defesa FTLL, mantendo a tecla pressionada. |
-| L | Ativar Barricades quando disponível. |
-| Espaço (repetidamente) | Executar a sequência de golpes do Barricades. |
-| Enter | Confirmar opções no menu e avançar etapas do tutorial. |
-| A/D ou setas laterais | Escolher a dificuldade no menu inicial. |
-| Tab | Pular a introdução. |
-| Esc | Pausar o jogo durante a exploração e o combate. |
-| C | Recomeçar a luta na tela de derrota ou abrir os créditos na tela de vitória. |
-| R | Reiniciar a partida nas telas de vitória e derrota. |
-| M | Ligar ou desligar o som. |
-| F11 | Alternar entre janela e tela cheia. |
-| F12 | Salvar uma captura de tela na pasta capturas/. |
-| F3 | Ativar ou desativar a exibição de FPS no título da janela. |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou setas direcionais | Movimentar Levi. |
+| <kbd>E</kbd> | Interagir com o smartphone. |
+| <kbd>Espaço</kbd> | Fechar mensagens dos coletáveis e avançar os diálogos. |
+
+**Combate**
+
+| Tecla | Função |
+| :--- | :--- |
+| <kbd>J</kbd> | Executar o ataque Sign. |
+| <kbd>K</kbd> ou <kbd>Q</kbd> | Utilizar a defesa FTLL, mantendo a tecla pressionada. |
+| <kbd>L</kbd> | Ativar Barricades quando disponível. |
+| <kbd>Espaço</kbd> (repetidamente) | Executar a sequência de golpes do Barricades. |
+
+**Menus e sistema**
+
+| Tecla | Função |
+| :--- | :--- |
+| <kbd>Enter</kbd> | Confirmar opções no menu e avançar etapas do tutorial. |
+| <kbd>A</kbd> <kbd>D</kbd> ou setas laterais | Escolher a dificuldade no menu inicial. |
+| <kbd>Tab</kbd> | Pular a introdução. |
+| <kbd>Esc</kbd> | Pausar o jogo durante a exploração e o combate. |
+| <kbd>C</kbd> | Recomeçar a luta na tela de derrota ou abrir os créditos na tela de vitória. |
+| <kbd>R</kbd> | Reiniciar a partida nas telas de vitória e derrota. |
+| <kbd>M</kbd> | Ligar ou desligar o som. |
+| <kbd>F11</kbd> | Alternar entre janela e tela cheia. |
+| <kbd>F12</kbd> | Salvar uma captura de tela na pasta capturas/. |
+| <kbd>F3</kbd> | Ativar ou desativar a exibição de FPS no título da janela. |
 
 O sistema de movimentação permite caminhar e correr em oito direções. A corrida é ativada automaticamente após um segundo de movimentação contínua ou ao pressionar duas vezes uma tecla de movimento em um intervalo de até 0,3 segundo. Durante a corrida, Levi levanta uma pequena poeira atrás dos pés.
 
@@ -69,11 +120,11 @@ O sistema de movimentação permite caminhar e correr em oito direções. A corr
 
 Diferentemente de coletáveis utilizados apenas para aumentar a pontuação do jogador, os objetos de Night Watchers possuem funções relacionadas ao desenvolvimento da história.
 
-| Coletável | Função |
-| :--- | :--- |
-| Crachá | Permite que Levi tenha acesso ao interior do CIn. |
-| Jornal | Apresenta informações sobre a situação política e institucional do Brasil dentro do universo do jogo. |
-| Smartphone | Revela mensagens que ajudam a contextualizar os acontecimentos da narrativa. |
+| | Coletável | Função |
+| :---: | :--- | :--- |
+| <img src="assets/imagens/coletaveis/cracha.png" width="32" alt="Crachá"> | Crachá | Permite que Levi tenha acesso ao interior do CIn. |
+| <img src="assets/imagens/coletaveis/jornal.png" width="32" alt="Jornal"> | Jornal | Apresenta informações sobre a situação política e institucional do Brasil dentro do universo do jogo. |
+| <img src="assets/imagens/coletaveis/smartphone.png" width="32" alt="Smartphone"> | Smartphone | Revela mensagens que ajudam a contextualizar os acontecimentos da narrativa. |
 
 A obtenção de cada objeto é registrada por meio de variáveis booleanas, utilizadas para controlar a progressão e impedir que uma mesma coleta ocorra repetidamente.
 
@@ -152,43 +203,45 @@ Ao vencer, o jogador visualiza o tempo da partida, os itens coletados, os golpes
 
 ### Menu inicial e tutorial
 
-<p align="center">
-  <img src="docs/imagens/menu.png" width="49%" alt="Menu inicial">
-  <img src="docs/imagens/introducao.png" width="49%" alt="Introdução">
-  <img src="docs/imagens/tutorial.png" width="49%" alt="Tutorial">
-  <img src="docs/imagens/pausa.png" width="49%" alt="Tela de pausa">
-</p>
+| | |
+| :---: | :---: |
+| <img src="docs/imagens/menu.png" alt="Menu inicial"> | <img src="docs/imagens/introducao.png" alt="Introdução"> |
+| Menu inicial com seletor de dificuldade | Introdução narrativa |
+| <img src="docs/imagens/tutorial.png" alt="Tutorial"> | <img src="docs/imagens/pausa.png" alt="Tela de pausa"> |
+| Tutorial | Tela de pausa com os controles |
 
 ### Ambientes do CIn
 
-<p align="center">
-  <img src="docs/imagens/exterior_cin.png" width="49%" alt="Exterior do CIn com penumbra">
-  <img src="docs/imagens/hall_cin.png" width="49%" alt="Hall do CIn">
-  <img src="docs/imagens/jardim_interno.png" width="49%" alt="Jardim interno">
-  <img src="docs/imagens/smartphone.png" width="49%" alt="Smartphone de LVN">
-</p>
+| | |
+| :---: | :---: |
+| <img src="docs/imagens/exterior_cin.png" alt="Exterior do CIn"> | <img src="docs/imagens/hall_cin.png" alt="Hall do CIn"> |
+| Exterior do CIn com penumbra e minimapa | Hall do CIn com o jornal |
+| <img src="docs/imagens/jardim_interno.png" alt="Jardim interno"> | <img src="docs/imagens/smartphone.png" alt="Smartphone de LVN"> |
+| Jardim interno com o smartphone | Mensagem no smartphone de LVN |
 
 ### Personagens e cutscenes
 
 <p align="center">
-  <img src="docs/imagens/grad05.png" width="80%" alt="Cutscene da Grad05">
+  <img src="docs/imagens/grad05.png" alt="Cutscene da Grad05" width="80%">
+  <br>
+  <sub>Cutscene da Grad05, com retratos e caixas de diálogo em pixel art.</sub>
 </p>
 
 ### Marco Zero
 
-<p align="center">
-  <img src="docs/imagens/marco_zero_aviso.png" width="49%" alt="Aviso do martelo">
-  <img src="docs/imagens/marco_zero_contra_ataque.png" width="49%" alt="Defesa perfeita e contra-ataque">
-  <img src="docs/imagens/marco_zero_fase_vampirica.png" width="49%" alt="Fase vampírica do Flagelo">
-  <img src="docs/imagens/game_over.png" width="49%" alt="Tela de derrota">
-</p>
+| | |
+| :---: | :---: |
+| <img src="docs/imagens/marco_zero_aviso.png" alt="Aviso do martelo"> | <img src="docs/imagens/marco_zero_contra_ataque.png" alt="Defesa perfeita e contra-ataque"> |
+| Aviso do martelo | Defesa perfeita e contra-ataque |
+| <img src="docs/imagens/marco_zero_fase_vampirica.png" alt="Fase vampírica"> | <img src="docs/imagens/game_over.png" alt="Tela de derrota"> |
+| Fase vampírica do Flagelo | Derrota com dica e checkpoint |
 
 ### Vitória e créditos
 
-<p align="center">
-  <img src="docs/imagens/vitoria.png" width="49%" alt="Tela de vitória com estatísticas">
-  <img src="docs/imagens/creditos.png" width="49%" alt="Créditos">
-</p>
+| | |
+| :---: | :---: |
+| <img src="docs/imagens/vitoria.png" alt="Tela de vitória"> | <img src="docs/imagens/creditos.png" alt="Créditos"> |
+| Vitória com estatísticas e recorde | Créditos da equipe |
 
 ## Arquitetura e organização do projeto
 
@@ -448,5 +501,6 @@ Além das responsabilidades individuais, os integrantes colaboraram na correçã
 
 ---
 
-Projeto desenvolvido pela Equipe 5 para a disciplina de Introdução à Programação — CIn/UFPE, 2026.2.
-. 
+<p align="center">
+  <sub>Projeto desenvolvido pela Equipe 5 para a disciplina de Introdução à Programação — CIn/UFPE, 2026.2.</sub>
+</p>
