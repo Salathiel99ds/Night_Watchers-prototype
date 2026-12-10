@@ -92,3 +92,24 @@ def desenhar_comando(tela, x, y, tecla, descricao, fonte, cor_texto=(235, 228, 2
 
 def largura_comando(tecla, descricao, fonte):
     return max(34, fonte.size(tecla)[0] + 18) + 12 + fonte.size(descricao)[0]
+
+
+def desenhar_barra_vida(tela, x, y, nome, vida, cor, fonte, largura=240, maximo=100):
+    painel = desenhar_caixa(tela, (x, y, largura + 36, 66), cor, 235)
+    texto = fonte.render(nome, False, (240, 232, 215))
+    tela.blit(texto, (painel.x + 18, painel.y + 8))
+
+    barra = pygame.Rect(painel.x + 18, painel.y + 38, largura, 15)
+    pygame.draw.rect(tela, (8, 6, 14), barra.inflate(4, 4))
+    pygame.draw.rect(tela, (40, 34, 50), barra)
+    cheio = barra.copy()
+    cheio.width = int(barra.width * max(vida, 0) / maximo)
+    pygame.draw.rect(tela, cor, cheio)
+    pygame.draw.rect(tela, misturar(cor, (255, 255, 255), 0.4), (cheio.x, cheio.y, cheio.width, 4))
+    for marca in range(1, 10):
+        mx = barra.x + barra.width * marca // 10
+        pygame.draw.line(tela, (8, 6, 14), (mx, barra.y), (mx, barra.bottom - 1))
+
+    numero = fonte.render(f"{max(vida, 0)}", False, misturar(cor, (255, 255, 255), 0.5))
+    tela.blit(numero, numero.get_rect(topright=(painel.right - 18, painel.y + 8)))
+    return painel
