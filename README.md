@@ -8,8 +8,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Pygame-2.6-2D9C3C" alt="Pygame">
-  <img src="https://img.shields.io/badge/testes-176%20aprovados-success" alt="Testes">
-  <a href="https://github.com/Salathiel99ds/Night_Watchers-prototype/actions/workflows/tests.yml"><img src="https://github.com/Salathiel99ds/Night_Watchers-prototype/actions/workflows/tests.yml/badge.svg" alt="Testes automatizados"></a>
   <img src="https://img.shields.io/badge/CIn--UFPE-IP%202026.2-B22222" alt="CIn-UFPE">
 </p>
 
@@ -19,7 +17,6 @@
   <a href="#controles-do-jogo">Controles</a> •
   <a href="#sistema-de-combate">Combate</a> •
   <a href="#capturas-de-tela">Capturas</a> •
-  <a href="#como-executar">Como executar</a> •
   <a href="#divisão-das-responsabilidades">Equipe</a>
 </p>
 
@@ -58,8 +55,6 @@ A ideia é apresentar parte desse universo por meio de uma experiência interati
 
 O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários, interagir com objetos e acompanhar o desenvolvimento da história.
 
-- Resolução de 960 × 540 pixels.
-- Limite de 144 FPS.
 - Movimentação com sprites direcionais.
 - Colisões com paredes, obstáculos e limites dos cenários.
 - Transições entre ambientes interligados.
@@ -243,145 +238,6 @@ Ao vencer, o jogador visualiza o tempo da partida, os itens coletados, os golpes
 | <img src="docs/imagens/vitoria.png" alt="Tela de vitória"> | <img src="docs/imagens/creditos.png" alt="Créditos"> |
 | Vitória com estatísticas e recorde | Créditos da equipe |
 
-## Arquitetura e organização do projeto
-
-O código foi dividido em diferentes arquivos para facilitar a organização, a manutenção e o desenvolvimento simultâneo das funcionalidades pelos integrantes da equipe.
-
-```text
-Night_Watchers-prototype/
-├── .github/
-│   └── workflows/
-│       └── tests.yml
-├── assets/
-│   ├── fontes/
-│   ├── imagens/
-│   └── sons/
-├── docs/
-│   └── imagens/
-├── ferramentas/
-├── personagens/
-│   └── jogador.py
-├── Cutscenes/
-│   ├── Cut_scene_grad05.py
-│   ├── Cut_scene_mz.py
-│   ├── caixa_dialogo.py
-│   └── maquina_escrever.py
-├── Telas/
-│   ├── caixas.py
-│   ├── cenario_noturno.py
-│   ├── game_over.py
-│   ├── tela_creditos.py
-│   ├── tela_introducao.py
-│   ├── tela_pausa.py
-│   ├── tela_start.py
-│   ├── tela_tutorial.py
-│   └── tela_vitoria.py
-├── Testes/
-├── efeitos_combate.py
-├── main.py
-├── mapa.py
-├── Marco_Zero.py
-├── sons.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-### Principais arquivos
-
-- **main.py:** responsável pela inicialização do jogo, pelo loop principal, pelo gerenciamento dos estados, pelos coletáveis e pelas transições entre os ambientes.
-
-- **mapa.py:** reúne os cenários do Centro de Informática, incluindo a representação dos ambientes e a definição das áreas de colisão.
-
-- **personagens/jogador.py:** responsável pela movimentação, representação e colisões do personagem controlado pelo jogador.
-
-- **Marco_Zero.py:** responsável pelo cenário do Marco Zero, integrado à progressão do jogo, e pelas mecânicas do combate final contra o Flagelo Fulgurante.
-
-- **Cutscenes/:** diretório destinado às sequências narrativas da Grad05 e do Marco Zero, incluindo as caixas de diálogo em pixel art (caixa_dialogo.py) e o efeito de texto letra por letra (maquina_escrever.py).
-
-- **Telas/:** diretório que reúne as interfaces de início, introdução, tutorial, pausa, vitória, derrota e créditos, além dos componentes visuais compartilhados (caixas.py e cenario_noturno.py).
-
-- **efeitos_combate.py:** responsável pela espada de Levi, pelo rastro dos golpes e pela defesa no combate.
-
-- **sons.py:** responsável pelo carregamento, gerenciamento, controle de volume e reprodução dos efeitos sonoros e das músicas de fundo, além da opção de silenciar o jogo.
-
-- **assets/:** diretório destinado ao armazenamento dos recursos gráficos, fontes e sons utilizados no projeto.
-
-- **ferramentas/:** scripts auxiliares utilizados para gerar cenários, efeitos visuais, retratos dos personagens e sprites da fase vampírica do Flagelo.
-
-- **docs/imagens/:** capturas de tela utilizadas neste README.
-
-- **Testes/:** diretório que reúne os testes automatizados das funcionalidades do jogo.
-
-- **requirements.txt:** arquivo que define as dependências necessárias para executar o projeto.
-
-- **.github/workflows/tests.yml:** arquivo de configuração da integração contínua e da execução automatizada dos testes pelo GitHub Actions.
-
-## Como executar
-
-É necessário possuir o Git e o Python instalados no computador. Recomenda-se utilizar o Python 3.11 ou 3.13 para garantir a compatibilidade com o Pygame.
-
-Clone o repositório:
-
-```bash
-git clone https://github.com/Salathiel99ds/Night_Watchers-prototype.git
-```
-
-Acesse a pasta do projeto:
-
-```bash
-cd Night_Watchers-prototype
-```
-
-Instale as dependências:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Execute o arquivo principal:
-
-```bash
-python main.py
-```
-
-Caso existam diferentes versões do Python instaladas no Windows, é possível utilizar o Python 3.13 explicitamente:
-
-```powershell
-py -3.13 -m pip install -r requirements.txt
-py -3.13 main.py
-```
-
-## Testes automatizados e integração contínua
-
-O projeto possui 176 testes automatizados, desenvolvidos utilizando a biblioteca unittest do Python e organizados em 10 arquivos no diretório Testes/.
-
-Os testes abrangem as seguintes funcionalidades:
-
-- Movimentação e colisões do jogador.
-- Mapas e transições entre cenários.
-- Sistema de coleta de objetos.
-- Interface e contadores (HUD).
-- Mecânicas de combate.
-- Telas e menus.
-- Cutscenes e diálogos.
-- Sistema de efeitos sonoros.
-- Integração entre os componentes do jogo.
-
-### Execução dos testes
-
-Para executar os testes localmente, utilize o comando:
-
-```bash
-python -m unittest discover -s Testes -v
-```
-
-### Integração contínua
-
-O projeto utiliza GitHub Actions para automatizar a validação do código em pushes e Pull Requests direcionados à branch principal (main).
-
-O workflow, definido em .github/workflows/tests.yml, realiza a instalação das dependências, a verificação da sintaxe, a validação das importações das interfaces e a execução dos testes automatizados.
-
 ## Conceitos da disciplina aplicados
 
 Durante o desenvolvimento do Night Watchers, foram utilizados diversos conceitos abordados ao longo da disciplina de Introdução à Programação.
@@ -404,88 +260,15 @@ Durante o desenvolvimento do Night Watchers, foram utilizados diversos conceitos
 
 - **Modularização:** utilizada para distribuir o código em diferentes arquivos, facilitando sua manutenção e integração.
 
-### Exemplos de aplicação
-
-Registro do estado dos coletáveis:
-
-```python
-self.tem_cracha = False
-self.tem_jornal = False
-self.smartphone_lido = False
-```
-
-Verificação da coleta do crachá:
-
-```python
-if jogador_rect.colliderect(self.cracha):
-    self.tem_cracha = True
-```
-
-Controle temporal dentro do loop principal:
-
-```python
-dt = self.relogio.tick(self.fps) / 1000
-```
-
-Inicialização do jogo por meio da classe principal:
-
-```python
-if __name__ == "__main__":
-    jogo = Jogo()
-    jogo.executar()
-```
-
 ## Desafios, erros e lições aprendidas
 
-### Construção dos cenários e transições
-
-Um dos maiores desafios encontrados durante o desenvolvimento foi a construção dos ambientes do Centro de Informática e a integração das passagens entre eles.
-
-Em determinados momentos, o personagem era reposicionado incorretamente após atravessar uma passagem, retornava para um ambiente diferente do esperado ou ficava impossibilitado de prosseguir.
-
-Para solucionar esses problemas, foi necessário revisar as condições de transição, as coordenadas de entrada e saída e a atualização das áreas de colisão de cada cenário.
-
-### Integração dos coletáveis
-
-A implementação dos objetos exigiu que o sistema de coleta estivesse relacionado à progressão do jogo. O crachá, por exemplo, precisava ser registrado antes que o personagem pudesse acessar o interior do edifício.
-
-A utilização de variáveis booleanas permitiu controlar essas condições e evitar a repetição indevida das interações.
-
-### Sprites e movimentação
-
-Outro desafio foi a integração das sprites direcionais com a movimentação do personagem.
-
-As diferenças entre as dimensões das imagens e das áreas de colisão exigiram ajustes para manter a representação visual do personagem alinhada ao seu comportamento dentro dos cenários.
-
-### Identidade visual em pixel art
-
-A adoção de um estilo único em pixel art exigiu a padronização de cenários, personagens, fontes e interfaces. Os elementos visuais precisaram ser integrados sem alterar a lógica já desenvolvida pela equipe, mantendo os testes automatizados funcionando e respeitando os pixels verificados nas telas.
-
-### Utilização do GitHub
-
-A utilização do GitHub também apresentou dificuldades durante o desenvolvimento, principalmente na integração de funcionalidades produzidas em branches diferentes.
-
-Em algumas situações, alterações realizadas simultaneamente ocasionaram conflitos, tornando necessária a recuperação de versões anteriores e a revisão dos arquivos antes da integração.
-
-Essas dificuldades contribuíram para uma melhor compreensão do controle de versões e da importância da comunicação entre os integrantes.
-
-### Adaptação da narrativa
-
-Por se tratar da adaptação de um universo narrativo mais amplo, foi necessário estabelecer quais elementos poderiam ser desenvolvidos dentro do escopo da disciplina.
-
-Parte da história original precisou ser condensada ou adaptada, buscando preservar sua identidade sem comprometer a viabilidade técnica do protótipo.
-
-### Balanceamento do combate
-
-O desenvolvimento do combate final exigiu ajustes nos valores de dano, na velocidade dos ataques, nas cargas de defesa e nas condições de ativação das habilidades especiais.
-
-A implementação das duas fases do Flagelo Fulgurante também exigiu a adaptação do tutorial para manter a coerência entre as instruções apresentadas e as mecânicas do combate.
-
-### Testes automatizados e integração contínua
-
-A integração das diferentes funcionalidades exigiu a validação do comportamento do jogo após as alterações realizadas pelos integrantes.
-
-Para auxiliar nesse processo, foram implementados testes automatizados com unittest e um sistema de integração contínua pelo GitHub Actions, permitindo identificar falhas e verificar se novas alterações comprometem funcionalidades existentes.
+- **Cenários e transições:** o personagem às vezes era reposicionado no lugar errado ao trocar de sala, o que exigiu revisar as condições de transição, as coordenadas de entrada e saída e as áreas de colisão.
+- **Coletáveis:** a coleta precisou ficar ligada à progressão do jogo, como o crachá liberando o interior do CIn, o que foi controlado com variáveis booleanas.
+- **Sprites e movimentação:** as diferenças entre o tamanho das imagens e as áreas de colisão exigiram ajustes para alinhar o visual ao comportamento do personagem.
+- **Identidade visual em pixel art:** cenários, personagens, fontes e interfaces foram padronizados em um único estilo, sem alterar a lógica desenvolvida pela equipe.
+- **GitHub:** alterações feitas ao mesmo tempo em branches diferentes geraram conflitos, reforçando a importância do controle de versões e da comunicação entre os integrantes.
+- **Narrativa:** parte da história original foi condensada para caber no escopo da disciplina, preservando sua identidade.
+- **Balanceamento do combate:** dano, velocidade dos ataques, cargas de defesa e condições das habilidades especiais foram ajustados, e o tutorial foi adaptado às duas fases do Flagelo.
 
 ## Divisão das responsabilidades
 
