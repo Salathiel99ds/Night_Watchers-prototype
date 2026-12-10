@@ -1,3 +1,4 @@
+import math
 import pygame
 from efeitos_combate import EfeitosCombate
 from mapa import carregar_fundo
@@ -983,6 +984,24 @@ class MarcoZero(EfeitosCombate):
 
         self.tela.blit(titulo, posicao)
 
+    def desenhar_aviso_martelo(self):
+        duracao = 0.6 if self.fase_flagelo == 1 else 0.4
+        progresso = 1 - max(self.tempo_preparacao, 0) / duracao
+
+        raio = self.alcance_flagelo // 3
+        zona = pygame.Surface((raio * 2 + 4, raio * 2 + 4), pygame.SRCALPHA)
+        meio = (raio + 2, raio + 2)
+        pygame.draw.circle(zona, (255, 40, 40, int(50 + 80 * progresso)), meio, max(2, round(raio * progresso)))
+        for k in range(16):
+            if k % 2 == 0:
+                inicio = pygame.Vector2(raio, 0).rotate(k * 22.5)
+                fim = pygame.Vector2(raio, 0).rotate(k * 22.5 + 22.5)
+                pygame.draw.line(zona, (255, 90, 80, 235), meio + inicio, meio + fim, 1)
+
+        zona = pygame.transform.scale(zona, (zona.get_width() * 3, zona.get_height() * 3))
+        centro = self.centro_inimigo()
+        self.tela.blit(zona, zona.get_rect(center=(round(centro.x), round(centro.y))))
+
     def desenhar_painel_vida(self, x, y, nome, vida, cor, direita=False):
         texto = self.fonte_painel.render(nome, False, (240, 232, 215))
         largura_painel = max(288, texto.get_width() + 90)
@@ -1016,6 +1035,9 @@ class MarcoZero(EfeitosCombate):
             self.tela.blit(self.cenario, (0, 0))
         else:
             self.desenhar_cenario()
+
+        if self.preparando_ataque and self.vida_flagelo > 0:
+            self.desenhar_aviso_martelo()
 
         self.jogador.desenhar(self.tela)
 
@@ -1063,6 +1085,13 @@ class MarcoZero(EfeitosCombate):
                 (120, 0, 0),
                 special_flags=pygame.BLEND_RGB_ADD
             )
+
+        if self.preparando_ataque and self.vida_flagelo > 0:
+            duracao = 0.6 if self.fase_flagelo == 1 else 0.4
+            progresso = 1 - max(self.tempo_preparacao, 0) / duracao
+            brilho = int(110 * progresso * (0.6 + 0.4 * math.sin(pygame.time.get_ticks() / 40)))
+            imagem_flagelo = imagem_flagelo.copy()
+            imagem_flagelo.fill((brilho, brilho // 4, brilho // 5), special_flags=pygame.BLEND_RGB_ADD)
 
         self.tela.blit(imagem_flagelo, posicao_sprite)
 
