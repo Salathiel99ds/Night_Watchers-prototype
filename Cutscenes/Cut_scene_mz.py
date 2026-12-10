@@ -1,11 +1,21 @@
 import pygame
+from Telas.caixas import desenhar_caixa, fonte_pixel
+from Telas.cenario_noturno import carregar_fonte
+from Cutscenes.caixa_dialogo import carregar_retratos, desenhar_nome, desenhar_retrato, desenhar_seta, escrever_linhas
 
 class CutSceneMarcoZero:
     def __init__(self, tela):
         self.tela = tela
 
-        self.fonte = pygame.font.SysFont("Arial", 22)
-        self.fonte_nome = pygame.font.SysFont("Arial", 24, bold=True)
+        self.fonte = fonte_pixel(32)
+        self.fonte_nome = fonte_pixel(30)
+        self.fonte_aviso = fonte_pixel(22)
+
+        self.retratos = carregar_retratos()
+        self.cores_nomes = {
+            "Levi": (120, 190, 255),
+            "Flagelo Fulgurante": (255, 140, 100),
+        }
 
         self.cor_texto = (240, 240, 240)
         self.cor_personagem = (255, 215, 100)
@@ -42,9 +52,7 @@ class CutSceneMarcoZero:
         self.monologo = False
         self.encerramento_ate = 0
 
-        self.fonte_monologo = pygame.font.SysFont(
-            "Georgia", 30, italic=True
-        )
+        self.fonte_monologo = carregar_fonte("Cinzel.ttf", 28)
 
     def iniciar_dialogo(self):
         self.dialogos = self.dialogos_iniciais
@@ -85,7 +93,7 @@ class CutSceneMarcoZero:
         for palavra in palavras:
             tentativa = (linha + " " + palavra).strip()
 
-            if self.fonte.size(tentativa)[0] > largura_maxima:
+            if self.fonte.size(tentativa)[0] > largura_maxima and linha:
                 linhas.append(linha)
                 linha = palavra
             else:
@@ -147,9 +155,9 @@ class CutSceneMarcoZero:
 
                     y += escapamento
 
-                aviso = self.fonte.render(
+                aviso = self.fonte_aviso.render(
                     "Pressione ESPAÇO para continuar...",
-                    True, (100, 100, 100)
+                    False, (110, 105, 115)
                 )
 
                 self.tela.blit(
@@ -159,28 +167,20 @@ class CutSceneMarcoZero:
 
                 return
 
-            caixa = pygame.Rect(
-                20, altura - 170, largura - 40, 150
-            )
-
-            pygame.draw.rect(self.tela, (15, 15, 20), caixa)
-            pygame.draw.rect(self.tela, self.cor_personagem, caixa, 2)
-
             nome, fala = self.dialogos[self.indice]
+            cor = self.cores_nomes.get(nome, self.cor_personagem)
 
-            texto_nome = self.fonte_nome.render(nome, True, self.cor_personagem)
+            desenhar_retrato(self.tela, (24, altura - 156, 144, 144), self.retratos.get(nome.upper()), cor)
+            caixa = desenhar_caixa(self.tela, (176, altura - 156, largura - 200, 144), cor)
+            desenhar_nome(self.tela, caixa.x + 18, caixa.y - 24, nome.upper(), cor, self.fonte_nome)
 
-            self.tela.blit(texto_nome, (40, altura - 155))
-            
-            linhas = self.quebrar_texto(fala, largura - 80)
+            linhas = self.quebrar_texto(fala, caixa.width - 62)
+            escrever_linhas(self.tela, linhas, caixa.x + 28, caixa.y + 22, self.fonte, (250, 240, 220), 28)
+            desenhar_seta(self.tela, caixa.right - 30, caixa.bottom - 30, cor)
 
-            y = altura - 120
-
-            for linha in linhas:
-                texto = self.fonte.render(linha, True, self.cor_texto)
-                self.tela.blit(texto, (40, y))
-                y += 26
-
-            aviso = self.fonte.render("Pressione ESPAÇO para continuar...", True, self.cor_texto)
-
-            self.tela.blit(aviso, (largura - aviso.get_width() - 40, altura - 50))
+            aviso = self.fonte_aviso.render("Pressione ESPAÇO para continuar...", False, (200, 195, 215))
+            fundo = aviso.get_rect(bottomright=(largura - 32, altura - 164)).inflate(16, 6)
+            faixa = pygame.Surface(fundo.size, pygame.SRCALPHA)
+            faixa.fill((8, 6, 16, 170))
+            self.tela.blit(faixa, fundo)
+            self.tela.blit(aviso, aviso.get_rect(center=fundo.center))

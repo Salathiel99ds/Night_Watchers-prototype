@@ -1,5 +1,9 @@
 import pygame
 from mapa import carregar_fundo
+from Telas.caixas import DOURADO, desenhar_caixa, fonte_pixel
+from Cutscenes.caixa_dialogo import (
+    carregar_retratos, desenhar_nome, desenhar_retrato, desenhar_seta, escrever_linhas, quebrar_linhas
+)
 
 class CutsceneGrad05:
     def __init__(self):
@@ -101,6 +105,13 @@ class CutsceneGrad05:
         self.mostrando_sala = True
 
         self.fundo = carregar_fundo("grad05")
+
+        self.fonte_intro = fonte_pixel(30)
+        self.fonte = fonte_pixel(32)
+        self.fonte_nome = fonte_pixel(30)
+        self.fonte_avanco = fonte_pixel(22)
+
+        self.retratos = carregar_retratos()
 
     def processar_evento(self, evento):
         if evento.type == pygame.KEYDOWN:
@@ -572,46 +583,22 @@ class CutsceneGrad05:
     def desenhar(self, tela):
         if self.fundo:
             tela.blit(self.fundo, (0, 0))
-
-            faixa = pygame.Surface((960, 44), pygame.SRCALPHA)
-            faixa.fill((10, 8, 16, 190))
-            tela.blit(faixa, (0, 488))
         else:
             self.desenhar_sala(tela)
 
         # Apresentação inicial do grad05
         if self.mostrando_sala:
-            fonte_intro = pygame.font.Font(None, 28)
-            
-            aviso = fonte_intro.render(
-              "APERTE ESPAÇO PARA INICIAR A NARRATIVA",
-               True,
-               (230, 200, 130)
-            )
-        
-            tela.blit(aviso, aviso.get_rect(center=(480, 510))
-            )
-        
+            placa = desenhar_caixa(tela, (180, 396, 600, 108))
+            titulo = self.fonte_nome.render("GRAD 05  -  CIn / UFPE", False, DOURADO)
+            tela.blit(titulo, titulo.get_rect(center=(placa.centerx, placa.top + 36)))
+
+            if (pygame.time.get_ticks() // 500) % 2 == 0:
+                aviso = self.fonte_intro.render(
+                    "APERTE ESPAÇO PARA INICIAR A NARRATIVA", False, (235, 225, 205)
+                )
+                tela.blit(aviso, aviso.get_rect(center=(placa.centerx, placa.top + 72)))
+
             return
-
-        # Fundo da caixa de diálogo
-        pygame.draw.rect(
-            tela,
-            (35, 35, 50),
-            (70, 280, 820, 210),
-            border_radius=12
-        )
-
-        # Borda da caixa de diálogo
-        pygame.draw.rect(
-            tela,
-            (180, 180, 200),
-            (70, 280, 820, 210),
-            3,
-            border_radius=12
-        )
-
-        fonte = pygame.font.Font(None, 32)
 
         texto_atual = self.quadros[self.indice]
     
@@ -637,71 +624,38 @@ class CutsceneGrad05:
             "FLAGELO FULGURANTE":(255, 155, 115),
             "PV":(190, 160, 255),
             "AH":(255, 170, 200),
-            "SM":(150, 230, 170)
+            "SM":(150, 230, 170),
+            "MJ":(230, 150, 230)
         }
 
         cor_nome = cores_nomes.get(nome, (230, 200, 130))
-
-        fonte_nome = pygame.font.Font(None, 30)
-
-        if nome != "NARRADOR":
-            texto_nome = fonte_nome.render(
-             nome,
-             True,
-             cor_nome
-           )
-           
-            tela.blit(texto_nome, (100, 295))
+        retrato = self.retratos.get(nome)
 
         if nome == "NARRADOR":
-            cor_texto = (200, 200, 210)
+            caixa = desenhar_caixa(tela, (24, 384, 912, 144), (150, 140, 190))
+            x_texto = caixa.x + 30
+            cor_texto = (205, 200, 225)
         else:
-            cor_texto = (255, 225, 175)
+            x = 24
+            if retrato:
+                desenhar_retrato(tela, (24, 384, 144, 144), retrato, cor_nome)
+                x = 176
+            caixa = desenhar_caixa(tela, (x, 384, 936 - x, 144), cor_nome)
+            desenhar_nome(tela, caixa.x + 18, caixa.y - 24, nome, cor_nome, self.fonte_nome)
+            x_texto = caixa.x + 28
+            cor_texto = (250, 240, 220)
 
-        palavras = texto_atual.split()
-
-        linhas = []
-        linha = ""
-
-        largura_maxima = tela.get_width()- 200
-
-        for palavra in palavras:
-            teste = linha + " " + palavra
-
-            if fonte.size(teste)[0] <= largura_maxima:
-                linha = teste
-            else:
-                linhas.append(linha)
-                linha = palavra
-
-        if linha:
-            linhas.append(linha)
-
-        for i in range(len(linhas)):
-            texto = fonte.render(
-                linhas[i],
-                True,
-                cor_texto
-           )
-
-            tela.blit(texto, (100, 330 + i * 32))
-
-        fonte_avanco = pygame.font.Font(None, 24)
+        linhas = quebrar_linhas(texto_atual, self.fonte, caixa.right - x_texto - 34)
+        escrever_linhas(tela, linhas, x_texto, caixa.y + 22, self.fonte, cor_texto, 28)
+        desenhar_seta(tela, caixa.right - 30, caixa.bottom - 30, cor_nome)
 
         # Avanço da cutscene
-        texto_avanco = fonte_avanco.render(
-            "APERTE A TECLA ESPAÇO PARA PROSSEGUIR",
-            True,
-            (170, 170, 185)
-        )
-
-        tela.blit(
-            texto_avanco,
-            texto_avanco.get_rect(
-                right=tela.get_width() - 90,
-                top=505
-            )
-        )
+        texto_avanco = self.fonte_avanco.render("APERTE A TECLA ESPAÇO PARA PROSSEGUIR", False, (200, 195, 215))
+        fundo_avanco = texto_avanco.get_rect(topright=(944, 12)).inflate(16, 6)
+        faixa = pygame.Surface(fundo_avanco.size, pygame.SRCALPHA)
+        faixa.fill((8, 6, 16, 170))
+        tela.blit(faixa, fundo_avanco)
+        tela.blit(texto_avanco, texto_avanco.get_rect(center=fundo_avanco.center))
 
 if __name__ == "__main__":
     pygame.init()
