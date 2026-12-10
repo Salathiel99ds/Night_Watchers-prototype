@@ -1,7 +1,19 @@
 import math
+import random
 import pygame
 from Telas.cenario_noturno import carregar_fonte, carregar_sprite
 from Telas.caixas import desenhar_comando, fonte_pixel, largura_comando
+
+
+DICAS = [
+    "Dica: segure K para defender; cada defesa gasta uma carga de FTLL.",
+    "Dica: quando o Flagelo para na sua frente, o martelo está vindo.",
+    "Dica: o Sign (J) só acerta quando o Levi está colado no Flagelo.",
+    "Dica: ao zerar a forma humana, o Flagelo desperta na fase vampírica.",
+    "Dica: na fase vampírica, só o Barricades (L) termina a luta.",
+    "Dica: Levi com até 10 de vida e Flagelo até 25? Aperte L e martele o ESPAÇO.",
+    "Dica: defendendo, o Levi anda mais devagar.",
+]
 
 
 class TelaMorte:
@@ -12,6 +24,9 @@ class TelaMorte:
 
     self.pode_continuar = False
 
+    self.fonte_dica = fonte_pixel(24)
+    self.dica = random.choice(DICAS)
+
     self.levi = carregar_sprite(("personagens", "levi", "parado", "leste", "0.png"), 3)
     if self.levi:
       self.levi = self.levi.subsurface(self.levi.get_bounding_rect()).copy()
@@ -21,6 +36,9 @@ class TelaMorte:
     for raio in range(300, 0, -15):
       alfa = int(28 * (1 - raio / 300)) + 2
       pygame.draw.ellipse(self.brilho, (120, 10, 20, alfa), (320 - raio, 180 - raio * 3 // 5, raio * 2, raio * 6 // 5))
+
+  def nova_dica(self):
+    self.dica = random.choice(DICAS)
 
   def desenhar(self, tela):
     largura, altura = tela.get_size()
@@ -58,6 +76,9 @@ class TelaMorte:
 
     mensagem = self.fonte_texto.render("Levi foi morto.", False, (210, 200, 185))
     tela.blit(mensagem, mensagem.get_rect(center=(centro, 318)))
+
+    dica = self.fonte_dica.render(self.dica, False, (170, 150, 135))
+    tela.blit(dica, dica.get_rect(center=(centro, 356)))
 
     opcoes = [("R", "Tentar mais uma vez"), ("ESC", "Sair do jogo")]
     if self.pode_continuar:

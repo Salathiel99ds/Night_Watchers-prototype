@@ -557,6 +557,7 @@ class Jogo:
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
                     self.tela_morte.pode_continuar = True
+                    self.tela_morte.nova_dica()
                     self.sons.tocar("derrota")
                 elif (self.marco_zero.vida_flagelo <= 0
                     and self.marco_zero.monologo_iniciado
