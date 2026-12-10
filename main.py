@@ -8,6 +8,7 @@ from Telas.tela_tutorial import TelaTutorial
 from Telas.tela_start import TelaStart
 from Telas.tela_introducao import TelaIntroducao
 from Telas.tela_pausa import TelaPausa
+from Telas.tela_creditos import TelaCreditos
 from personagens.jogador import Jogador 
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
@@ -72,6 +73,7 @@ class Jogo:
         self.tela_start = TelaStart()
         self.tela_introducao = TelaIntroducao()
         self.tela_pausa = TelaPausa()
+        self.tela_creditos = TelaCreditos()
         self.estado_antes_pausa = None
 
         # Cutscenes
@@ -484,10 +486,17 @@ class Jogo:
                         elif acao == "sair":
                             self.rodando = False
 
+                    elif self.estado == "creditos":
+                        if self.tela_creditos.processar_evento(evento) == "voltar":
+                            self.estado = "vitoria"
+
                     elif self.estado == "vitoria":
                         acao = self.tela_vitoria.processar_evento(evento)
 
-                        if acao == "reiniciar":
+                        if acao == "creditos":
+                            self.tela_creditos.reiniciar()
+                            self.estado = "creditos"
+                        elif acao == "reiniciar":
                             self.reiniciar_partida()
                         elif acao == "sair":
                             self.rodando = False
@@ -534,6 +543,9 @@ class Jogo:
 
             elif self.estado == "vitoria":
                 self.tela_vitoria.desenhar(self.tela)
+
+            elif self.estado == "creditos":
+                self.tela_creditos.desenhar(self.tela)
 
             elif self.estado =="cutscene_grad05":
                 self.cutscene_grad05.desenhar(self.tela)

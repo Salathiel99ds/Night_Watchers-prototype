@@ -70,7 +70,7 @@ class TelaVitoria:
             tela.blit(texto_nome, (x, y))
             tela.blit(texto_valor, (x + texto_nome.get_width() + 10, y))
 
-        opcoes = [("R", "Jogar novamente"), ("ESC", "Sair")]
+        opcoes = [("R", "Jogar novamente"), ("C", "Créditos"), ("ESC", "Sair")]
         espaco = 26
         total = sum(largura_comando(tecla, texto, self.fonte_opcoes) for tecla, texto in opcoes) + espaco * (len(opcoes) - 1)
         x = centro - total // 2
@@ -84,4 +84,6 @@ class TelaVitoria:
                 return "reiniciar"
             elif evento.key == pygame.K_ESCAPE:
                 return "sair"
+            elif evento.key == pygame.K_c:
+                return "creditos"
         return ""
