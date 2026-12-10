@@ -2,6 +2,7 @@
 import pygame 
 import os
 import json
+import time
 from Telas.game_over import TelaMorte
 from Telas.tela_vitoria import TelaVitoria 
 from Telas.tela_tutorial import TelaTutorial
@@ -61,6 +62,9 @@ class Jogo:
         self.relogio = pygame.time.Clock()
         self.fps = 144
         self.mostrar_fps = False
+        self.tela_cheia = False
+        self.aviso_texto = ""
+        self.aviso_ate = 0
         self.rodando = True
         self.estado = "menu"
         self.inicio_partida = pygame.time.get_ticks()
@@ -201,6 +205,44 @@ class Jogo:
             return segundos, True
 
         return melhor, False
+
+    def mostrar_aviso(self, texto, duracao):
+        self.aviso_texto = texto
+        self.aviso_ate = pygame.time.get_ticks() + duracao
+
+    def desenhar_aviso(self):
+        if pygame.time.get_ticks() >= self.aviso_ate:
+            return
+
+        texto = self.fonte_jornal.render(self.aviso_texto, False, (255, 230, 160))
+        caixa = texto.get_rect(center=(self.tela.get_width() // 2, 30)).inflate(36, 16)
+        caixa = desenhar_caixa(self.tela, caixa)
+        self.tela.blit(texto, texto.get_rect(center=caixa.center))
+
+    def alternar_tela_cheia(self):
+        self.tela_cheia = not self.tela_cheia
+        tentativas = [pygame.FULLSCREEN | pygame.SCALED] if self.tela_cheia else [0]
+
+        for flags in tentativas:
+            try:
+                nova_tela = pygame.display.set_mode((960, 540), flags)
+                break
+            except pygame.error:
+                continue
+        else:
+            self.tela_cheia = not self.tela_cheia
+            return
+
+        self.tela = nova_tela
+        self.marco_zero.tela = nova_tela
+        self.marco_zero.cutscene.tela = nova_tela
+
+    def salvar_captura(self):
+        pasta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capturas")
+        os.makedirs(pasta, exist_ok=True)
+        nome = time.strftime("captura_%Y%m%d_%H%M%S.png")
+        pygame.image.save(self.tela, os.path.join(pasta, nome))
+        self.mostrar_aviso("Captura salva na pasta capturas", 2000)
 
     def musica_do_estado(self):
         if self.estado in ("menu", "tutorial", "introducao", "inicio"):
@@ -420,6 +462,16 @@ class Jogo:
             for evento in pygame.event.get():
                 if evento.type == pygame.QUIT:
                     self.rodando = False
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_m:
+                    mudo = self.sons.alternar_mudo()
+                    self.mostrar_aviso("Som desligado" if mudo else "Som ligado", 1500)
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F11:
+                    self.alternar_tela_cheia()
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F12:
+                    self.salvar_captura()
 
                 elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F3:
                     self.mostrar_fps = not self.mostrar_fps
@@ -873,6 +925,7 @@ class Jogo:
 
                     self.desenhar_smartphone()
 
+            self.desenhar_aviso()
             self.sons.tocar_musica(self.musica_do_estado())
 
             pygame.display.flip()

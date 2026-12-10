@@ -16,7 +16,7 @@ class TelaPausa:
 
         self.botoes = []
         for i in range(len(self.opcoes)):
-            self.botoes.append(pygame.Rect(355, 170 + i * 58, 250, 48))
+            self.botoes.append(pygame.Rect(355, 146 + i * 56, 250, 48))
 
         self.fundo = None
 
@@ -27,8 +27,10 @@ class TelaPausa:
             ("J", "Sign"),
             ("K", "defender (FTLL)"),
             ("L", "Barricades"),
-            ("F3", "mostrar FPS"),
             ("ESC", "pausa"),
+            ("M", "som"),
+            ("F11", "tela cheia"),
+            ("F12", "captura de tela"),
         ]
 
     def abrir(self, tela):
@@ -70,8 +72,8 @@ class TelaPausa:
 
         sombra = self.fonte_titulo.render("Pausado", True, (40, 24, 6))
         titulo = self.fonte_titulo.render("Pausado", True, (245, 205, 110))
-        tela.blit(sombra, sombra.get_rect(center=(largura // 2 + 3, 93)))
-        tela.blit(titulo, titulo.get_rect(center=(largura // 2, 90)))
+        tela.blit(sombra, sombra.get_rect(center=(largura // 2 + 3, 77)))
+        tela.blit(titulo, titulo.get_rect(center=(largura // 2, 74)))
 
         for i in range(len(self.opcoes)):
             centro = self.botoes[i].center
@@ -84,9 +86,9 @@ class TelaPausa:
 
             tela.blit(texto, texto.get_rect(center=centro))
 
-        painel = desenhar_caixa(tela, (110, 350, 740, 168), DOURADO, 220)
+        painel = desenhar_caixa(tela, (110, 326, 740, 196), DOURADO, 220)
         for i, (tecla, acao) in enumerate(self.controles):
-            coluna, linha = i // 4, i % 4
+            coluna, linha = i // 5, i % 5
             x = painel.x + 30 + coluna * 360
             y = painel.y + 16 + linha * 36
             corpo = desenhar_tecla(tela, x, y, tecla, self.fonte_controles)

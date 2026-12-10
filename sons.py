@@ -11,6 +11,7 @@ class Sons:
         self.pasta = pasta
         self.musica_atual = None
         self.volume_musica = 0.35
+        self.volumes_salvos = None
         # Carregamento dos efeitos sonoros
         self.sons = {
             "cracha": pygame.mixer.Sound(os.path.join(pasta, "cracha.wav")),
@@ -71,7 +72,21 @@ class Sons:
         caminho = os.path.join(self.pasta, f"musica_{nome}.ogg")
         try:
             pygame.mixer.music.load(caminho)
-            pygame.mixer.music.set_volume(self.volume_musica)
+            pygame.mixer.music.set_volume(0 if self.volumes_salvos else self.volume_musica)
             pygame.mixer.music.play(-1, fade_ms=1000)
         except pygame.error:
             pass
+
+    def alternar_mudo(self):
+        if self.volumes_salvos is None:
+            self.volumes_salvos = {nome: som.get_volume() for nome, som in self.sons.items()}
+            for som in self.sons.values():
+                som.set_volume(0)
+            pygame.mixer.music.set_volume(0)
+            return True
+
+        for nome, volume in self.volumes_salvos.items():
+            self.sons[nome].set_volume(volume)
+        pygame.mixer.music.set_volume(self.volume_musica)
+        self.volumes_salvos = None
+        return False
