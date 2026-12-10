@@ -117,6 +117,7 @@ class Jogo:
 
     def reiniciar_partida(self):
         
+        self.tela_morte.pode_continuar = False
         self.sons.parar("vitoria")
         self.sons.parar("derrota")
 
@@ -141,6 +142,13 @@ class Jogo:
 
         self.catraca_bloqueada = False
         self.sala_anterior = None
+
+    def recomecar_batalha(self):
+        self.sons.parar("derrota")
+        self.marco_zero = MarcoZero(self.tela, self.sons)
+        self.marco_zero.cutscene.ativa = False
+        self.tela_morte.pode_continuar = False
+        self.estado = "marco_zero"
 
     def desenhar_prompt_interacao(self):
         if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
@@ -389,6 +397,8 @@ class Jogo:
 
                         if acao == "reiniciar":
                             self.reiniciar_partida()
+                        elif acao == "checkpoint":
+                            self.recomecar_batalha()
                         elif acao == "sair":
                             self.rodando = False
 
@@ -452,6 +462,7 @@ class Jogo:
                 
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
+                    self.tela_morte.pode_continuar = True
                     self.sons.tocar("derrota")
                 elif (self.marco_zero.vida_flagelo <= 0
                     and self.marco_zero.monologo_iniciado

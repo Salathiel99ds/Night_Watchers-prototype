@@ -10,6 +10,8 @@ class TelaMorte:
     self.fonte_texto = fonte_pixel(32)
     self.fonte_opcoes = fonte_pixel(26)
 
+    self.pode_continuar = False
+
     self.levi = carregar_sprite(("personagens", "levi", "parado", "leste", "0.png"), 3)
     if self.levi:
       self.levi = self.levi.subsurface(self.levi.get_bounding_rect()).copy()
@@ -58,6 +60,8 @@ class TelaMorte:
     tela.blit(mensagem, mensagem.get_rect(center=(centro, 318)))
 
     opcoes = [("R", "Tentar mais uma vez"), ("ESC", "Sair do jogo")]
+    if self.pode_continuar:
+      opcoes.insert(0, ("C", "Recomeçar a luta"))
 
     espaco = 28
     total = sum(largura_comando(tecla, texto, self.fonte_opcoes) for tecla, texto in opcoes) + espaco * (len(opcoes) - 1)
@@ -70,6 +74,9 @@ class TelaMorte:
     if evento.type == pygame.KEYDOWN:
       if evento.key == pygame.K_r:
         return "reiniciar"
+
+      elif evento.key == pygame.K_c and self.pode_continuar:
+        return "checkpoint"
 
       elif evento.key == pygame.K_ESCAPE:
         return "sair"
