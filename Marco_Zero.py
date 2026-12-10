@@ -1,6 +1,7 @@
 import pygame
 from efeitos_combate import EfeitosCombate
 from mapa import carregar_fundo
+from Telas.caixas import desenhar_caixa, fonte_pixel
 import os
 from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
@@ -176,6 +177,7 @@ class MarcoZero(EfeitosCombate):
         self.dano_sign = 8
 
         self.fonte_hud = pygame.font.Font(None, 26)
+        self.fonte_painel = fonte_pixel(26)
 
         # Sistema de combate
         self.defendendo = False
@@ -962,6 +964,28 @@ class MarcoZero(EfeitosCombate):
 
         self.tela.blit(titulo, posicao)
 
+    def desenhar_painel_vida(self, x, y, nome, vida, cor, direita=False):
+        texto = self.fonte_painel.render(nome, False, (240, 232, 215))
+        largura_painel = max(288, texto.get_width() + 90)
+        if direita:
+            x -= largura_painel
+
+        painel = desenhar_caixa(self.tela, (x, y, largura_painel, 66), cor, 235)
+
+        self.tela.blit(texto, (painel.x + 18, painel.y + 8))
+        numero = self.fonte_painel.render(str(max(vida, 0)), False, (255, 240, 200))
+        self.tela.blit(numero, numero.get_rect(topright=(painel.right - 18, painel.y + 8)))
+
+        barra = pygame.Rect(painel.x + (painel.width - 240) // 2, painel.y + 36, 240, 14)
+        pygame.draw.rect(self.tela, (8, 6, 14), barra.inflate(4, 4))
+        pygame.draw.rect(self.tela, (40, 34, 50), barra)
+        pygame.draw.rect(self.tela, cor, (barra.x, barra.y, int(240 * max(vida, 0) / 100), 14))
+        pygame.draw.rect(self.tela, (255, 255, 255), (barra.x, barra.y, int(240 * max(vida, 0) / 100), 3))
+        for marca in range(1, 10):
+            pygame.draw.line(self.tela, (8, 6, 14), (barra.x + 24 * marca, barra.y), (barra.x + 24 * marca, barra.bottom - 1))
+
+        return painel
+
     def desenhar(self):
         largura, altura = self.tela.get_size()
 
@@ -1116,42 +1140,24 @@ class MarcoZero(EfeitosCombate):
             else (150, 150, 150)
         )
 
-        texto_ftll = self.fonte_hud.render(
-            f"FTLL: {self.cargas_ftll}/{limite_ftll}",
-            True,
-            cor_ftll
-        )
-
-        self.tela.blit(texto_ftll, (20, 85))
-
-        # Barra de vida do Levi
-        pygame.draw.rect(self.tela, (45, 45, 45),
-                    (20, 60, 200, 18))
-        pygame.draw.rect(self.tela, (50, 160, 80),
-                    (20, 60, self.vida_levi * 2, 18))
-        
-        # Barra de vida do Flagelo
-        pygame.draw.rect(self.tela, (45, 45, 45),
-                    (largura - 220, 60, 200, 18))
-        pygame.draw.rect(self.tela, (180, 35, 45),
-                (largura - 220, 60,
-                self.vida_flagelo * 2, 18))
-        
-        # Identificação dos personagens
-        nome_levi = self.fonte_hud.render(
-                "Levi", True, (230, 230, 230)
-        )
-
         if self.fase_flagelo == 1:
-            nome_flagelo = self.fonte_hud.render(
-                "Flagelo - Fase Humana", True, (230, 230, 230)
-        
-        )
+            nome_flagelo = "Flagelo - Fase Humana"
+            cor_flagelo = (200, 50, 60)
         else:
-            nome_flagelo =  self.fonte_hud.render(
-                "Flagelo - Fase vampirica", True, (230, 30, 60)
-            )
-        
+            nome_flagelo = "Flagelo - Fase vampirica"
+            cor_flagelo = (230, 30, 60)
+
+        painel_levi = self.desenhar_painel_vida(12, 10, "Levi", self.vida_levi, (90, 190, 110))
+        self.desenhar_painel_vida(largura - 12, 10, nome_flagelo, self.vida_flagelo, cor_flagelo, True)
+
+        texto_ftll = self.fonte_painel.render(
+            f"FTLL: {self.cargas_ftll}/{limite_ftll}",
+            False,
+            (30, 24, 20)
+        )
+        chip = texto_ftll.get_rect(topleft=(painel_levi.x + 6, painel_levi.bottom + 6)).inflate(14, 4)
+        pygame.draw.rect(self.tela, cor_ftll, chip)
+        self.tela.blit(texto_ftll, texto_ftll.get_rect(center=chip.center))
 
         # Efeito visual (sign)
         agora = pygame.time.get_ticks()
@@ -1159,9 +1165,6 @@ class MarcoZero(EfeitosCombate):
         if agora < self.mostrar_golpe_ate:
             self.desenhar_espada(agora)
 
-        
-        self.tela.blit(nome_levi, (20, 35))
-        self.tela.blit(nome_flagelo, (largura - 220, 35))
 
         # Disponibilidade de Barricades
         if not self.barricades_ativo:
@@ -1185,26 +1188,18 @@ class MarcoZero(EfeitosCombate):
                 )
                 cor = (220, 220, 220)
 
-            aviso = self.fonte_hud.render(
-                mensagem, True, cor
+            aviso = self.fonte_painel.render(
+                mensagem, False, cor
             )
 
-            self.tela.blit(
-                aviso,
-                (largura // 2 - aviso.get_width() // 2,
-                 self.tela.get_height() - 40)
-        )
+            caixa = desenhar_caixa(self.tela, aviso.get_rect(center=(largura // 2, self.tela.get_height() - 34)).inflate(44, 22))
+            self.tela.blit(aviso, aviso.get_rect(center=caixa.center))
 
         # Interface do QTE
         if self.barricades_ativo:
             centro_x = largura // 2
 
-            pygame.draw.rect(
-                self.tela,
-                (25, 25, 35),
-                (centro_x - 200, 180, 400, 180),
-                border_radius=10
-            )
+            desenhar_caixa(self.tela, (centro_x - 210, 170, 420, 186))
 
             mensagem = [
                 "BARRICADES",
@@ -1214,8 +1209,8 @@ class MarcoZero(EfeitosCombate):
             ]
 
             for i, mensagem in enumerate(mensagem):
-                texto = self.fonte_hud.render(
-                    mensagem, True, (255, 215, 0)
+                texto = self.fonte_painel.render(
+                    mensagem, False, (255, 215, 0)
                 )
 
                 self.tela.blit(

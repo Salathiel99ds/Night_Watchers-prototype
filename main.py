@@ -5,6 +5,7 @@ from Telas.game_over import TelaMorte
 from Telas.tela_vitoria import TelaVitoria 
 from Telas.tela_tutorial import TelaTutorial
 from Telas.tela_start import TelaStart
+from Telas.tela_introducao import TelaIntroducao
 from personagens.jogador import Jogador 
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
@@ -54,6 +55,7 @@ class Jogo:
         self.tela_vitoria = TelaVitoria() 
         self.tela_tutorial = TelaTutorial()
         self.tela_start = TelaStart()
+        self.tela_introducao = TelaIntroducao()
 
         # Cutscenes
         self.cutscene_grad05 = CutsceneGrad05()
@@ -320,6 +322,12 @@ class Jogo:
                     if not self.mostrar_fps:
                         pygame.display.set_caption("Night Watchers")
 
+                elif self.estado == "introducao":
+                    self.tela_introducao.processar_evento(evento)
+
+                    if self.tela_introducao.finalizada:
+                        self.estado = "inicio"
+
                 elif self.estado == "menu":
                     selecao_anterior = self.tela_start.selecionada
 
@@ -332,7 +340,8 @@ class Jogo:
                         self.sons.tocar("menu_confirmar")
 
                     if acao == "jogar":
-                        self.estado = "inicio"
+                        self.tela_introducao.reiniciar()
+                        self.estado = "introducao"
                     elif acao == "tutorial":
                         self.tela_tutorial.reiniciar()
                         self.estado = "tutorial"
@@ -400,6 +409,9 @@ class Jogo:
 
             if self.estado == "menu":
                 self.tela_start.desenhar(self.tela)
+
+            elif self.estado == "introducao":
+                self.tela_introducao.desenhar(self.tela)
 
             elif self.estado == "tutorial":
                 self.tela_tutorial.atualizar(pygame.key.get_pressed(), dt)
