@@ -1,4 +1,5 @@
 import os
+import random
 import pygame
 
 
@@ -76,6 +77,9 @@ class Jogador:
         self.relogio_interno = 0.0
         self.ultimo_toque = {}
         self.teclas_anteriores = set()
+
+        self.poeira = []
+        self.tempo_poeira = 0.0
 
         self.sombra = pygame.Surface((30, 10), pygame.SRCALPHA)
         pygame.draw.ellipse(self.sombra, (0, 0, 0, 70), self.sombra.get_rect())
@@ -165,6 +169,28 @@ class Jogador:
                     self.posicao.y = parede.bottom
 
                 retangulo.y = round(self.posicao.y)
+
+        self.atualizar_poeira(dt)
+
+    def atualizar_poeira(self, dt):
+        if self.correndo and self.andando:
+            self.tempo_poeira -= dt
+            if self.tempo_poeira <= 0:
+                self.tempo_poeira = 0.04
+                atras = {"direita": (-12, 0), "esquerda": (12, 0), "cima": (0, 8), "baixo": (0, -4)}
+                dx = sum(atras[parte][0] for parte in self.direcao.split("_"))
+                dy = sum(atras[parte][1] for parte in self.direcao.split("_"))
+                self.poeira.append({
+                    "posicao": self.posicao + pygame.Vector2(16 + dx + random.uniform(-6, 6), 30 + dy + random.uniform(-4, 3)),
+                    "velocidade": pygame.Vector2(dx * 1.5 + random.uniform(-18, 18), random.uniform(-34, -6)),
+                    "vida": 0.5,
+                })
+
+        for nuvem in self.poeira:
+            nuvem["vida"] -= dt
+            nuvem["posicao"] += nuvem["velocidade"] * dt
+        self.poeira = [nuvem for nuvem in self.poeira if nuvem["vida"] > 0]
+
     def atualizar_passos(self, dt):
         if self.sons is None:
             return
@@ -217,6 +243,12 @@ class Jogador:
                 imagem = quadros[numero_quadro % len(quadros)]
             else:
                 deslocamento_y = (0, -1, -2, -1)[numero_quadro % 4]
+
+        for nuvem in self.poeira:
+            tamanho = 3 * (1 + int((0.5 - nuvem["vida"]) * 6))
+            pixel = pygame.Surface((tamanho, tamanho), pygame.SRCALPHA)
+            pixel.fill((240, 234, 218, int(220 * nuvem["vida"] / 0.5)))
+            tela.blit(pixel, pixel.get_rect(center=(round(nuvem["posicao"].x), round(nuvem["posicao"].y))))
 
         if imagem:
             tela.blit(self.sombra, self.sombra.get_rect(center=(retangulo.centerx, retangulo.bottom - 2)))
