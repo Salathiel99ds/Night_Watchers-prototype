@@ -131,7 +131,13 @@ class TestIntegracao(unittest.TestCase):
         self.jogo.marco_zero.cutscene.finalizada = True
         self.jogo.marco_zero.encerramento_finalizado = True
 
-        self.executar_ciclo()
+        with patch.object(
+            self.jogo,
+            "atualizar_recorde",
+            return_value=(120, True)
+        ):
+
+         self.executar_ciclo()
 
         self.assertEqual(self.jogo.estado, "vitoria")
         self.jogo.sons.tocar.assert_any_call("vitoria")
