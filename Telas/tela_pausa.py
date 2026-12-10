@@ -25,7 +25,7 @@ class TelaPausa:
             ("E", "interagir"),
             ("ESPAÇO", "avançar falas"),
             ("J", "Sign"),
-            ("K", "defender (FTLL)"),
+            ("K / Q", "defender (FTLL)"),
             ("L", "Barricades"),
             ("ESC", "pausa"),
             ("M", "som"),

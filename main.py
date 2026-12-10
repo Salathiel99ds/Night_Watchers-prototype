@@ -1,5 +1,6 @@
 # Bibliotecas Pygame para Night Watchers
 import pygame 
+import math
 import os
 import json
 import time
@@ -135,6 +136,11 @@ class Jogo:
             if os.path.exists(caminho):
                 self.imagens_itens[nome] = pygame.image.load(caminho).convert_alpha()
 
+        brilho_pequeno = pygame.Surface((20, 20), pygame.SRCALPHA)
+        for raio in range(10, 0, -1):
+            pygame.draw.circle(brilho_pequeno, (255, 215, 110, int(150 * (1 - raio / 10))), (10, 10), raio)
+        self.brilho_item = pygame.transform.scale(brilho_pequeno, (60, 60))
+
 
     def reiniciar_partida(self):
         
@@ -254,6 +260,31 @@ class Jogo:
         if self.estado == "pausa":
             return self.sons.musica_atual
         return None
+
+    def desenhar_coletavel(self, nome, item):
+        tempo = pygame.time.get_ticks() / 1000
+        flutuar = round(math.sin(tempo * 3) * 3)
+
+        sombra = pygame.Rect(0, 0, 22 - flutuar * 2, 6)
+        sombra.center = (item.centerx, item.bottom + 6)
+        pygame.draw.ellipse(self.tela, (10, 8, 14), sombra)
+
+        self.brilho_item.set_alpha(int(170 + 80 * math.sin(tempo * 4)))
+        self.tela.blit(self.brilho_item, self.brilho_item.get_rect(center=item.center))
+
+        imagem = self.imagens_itens[nome]
+        self.tela.blit(imagem, imagem.get_rect(center=(item.centerx, item.centery - 4 + flutuar)))
+
+        for k in range(3):
+            fase = (tempo * 0.9 + k / 3) % 1
+            if fase > 0.5:
+                continue
+            x = item.centerx + (-14, 15, 2)[k]
+            y = item.centery - 10 - (-2, 6, 14)[k] - int(fase * 12)
+            tamanho = 3 if fase < 0.25 else 2
+            cor = (255, 245, 200)
+            pygame.draw.rect(self.tela, cor, (x - tamanho // 2, y - tamanho * 3 // 2, tamanho, tamanho * 3))
+            pygame.draw.rect(self.tela, cor, (x - tamanho * 3 // 2, y - tamanho // 2, tamanho * 3, tamanho))
 
     def desenhar_prompt_interacao(self):
         if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
@@ -789,8 +820,7 @@ class Jogo:
                 # Desenho do coletável
                 if self.mapa.nome == "exterior_cin" and not self.tem_cracha:
                     if "Crachá" in self.imagens_itens:
-                        imagem = self.imagens_itens["Crachá"]
-                        self.tela.blit(imagem, imagem.get_rect(center=self.cracha.center))
+                        self.desenhar_coletavel("Crachá", self.cracha)
                     else:
                         pygame.draw.rect(
                             self.tela,
@@ -800,8 +830,7 @@ class Jogo:
 
                 if self.mapa.nome == "hall_cin" and not self.tem_jornal:
                     if "Jornal" in self.imagens_itens:
-                        imagem = self.imagens_itens["Jornal"]
-                        self.tela.blit(imagem, imagem.get_rect(center=self.jornal.center))
+                        self.desenhar_coletavel("Jornal", self.jornal)
                     else:
                         pygame.draw.rect(
                             self.tela,
@@ -811,8 +840,7 @@ class Jogo:
 
                 if self.mapa.nome == "jardim_interno" and not self.smartphone_lido:
                     if "Smartphone" in self.imagens_itens:
-                        imagem = self.imagens_itens["Smartphone"]
-                        self.tela.blit(imagem, imagem.get_rect(center=self.smartphone.center))
+                        self.desenhar_coletavel("Smartphone", self.smartphone)
                     else:
                         pygame.draw.rect(
                             self.tela, (35, 40, 55),

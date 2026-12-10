@@ -13,6 +13,7 @@ DICAS = [
     "Dica: na fase vampírica, só o Barricades (L) termina a luta.",
     "Dica: Levi com até 10 de vida e Flagelo até 25? Aperte L e martele o ESPAÇO.",
     "Dica: defendendo, o Levi anda mais devagar.",
+    "Dica: defenda bem na hora do golpe para atordoar o Flagelo e contra-atacar.",
 ]
 
 
