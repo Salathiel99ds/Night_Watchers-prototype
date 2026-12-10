@@ -207,6 +207,7 @@ class MarcoZero(EfeitosCombate):
         self.bloqueio_ate = 0
         self.carregar_efeitos()
         self.levi_atigindo_ate = 0
+        self.levi_piscando_ate = 0
         self.flagelo_atingido_ate = 0
 
         # Barricades
@@ -326,6 +327,7 @@ class MarcoZero(EfeitosCombate):
                         self.dano_recebido += min(self.dano_flagelo, self.vida_levi)
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
+                        self.levi_piscando_ate = pygame.time.get_ticks() + 600
                         
                         self.sons.tocar("impacto_flagelo")
                     else:
@@ -1039,7 +1041,9 @@ class MarcoZero(EfeitosCombate):
         if self.preparando_ataque and self.vida_flagelo > 0:
             self.desenhar_aviso_martelo()
 
-        self.jogador.desenhar(self.tela)
+        agora = pygame.time.get_ticks()
+        if agora >= self.levi_piscando_ate or (agora // 70) % 2 == 0:
+            self.jogador.desenhar(self.tela)
 
         if self.fase_flagelo == 2:
             sprite_parado = self.sprite_flagelo_vampiro
