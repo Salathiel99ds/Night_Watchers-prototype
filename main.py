@@ -419,6 +419,7 @@ class Jogo:
 
                 # Renderização do Levi in-game
                 self.jogador.desenhar(self.tela)
+                self.mapa.desenhar_frente(self.tela)
 
                 # contador de itens coletados
                 deslocamento_hud = 0

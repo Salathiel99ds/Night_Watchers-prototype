@@ -1,76 +1,71 @@
+import math
 import pygame
+from Telas.cenario_noturno import CenarioNoturno, carregar_fonte
+from Telas.caixas import DOURADO, desenhar_caixa, desenhar_comando, fonte_pixel, largura_comando
 
 class TelaVitoria:
     def __init__(self): #iniciar e guarda no objeto 
-        self.fonte_titulo = pygame.font.SysFont("Georgia", 72)
-        self.fonte_texto = pygame.font.SysFont("Georgia", 26)
+        self.fonte_titulo = carregar_fonte("CinzelDecorative-Bold.ttf", 58)
+        self.fonte_texto = fonte_pixel(32)
+
+        self.fonte_opcoes = fonte_pixel(26)
+
+        self.cenario = CenarioNoturno()
+        self.escurecer = pygame.Surface((960, 540), pygame.SRCALPHA)
+        self.escurecer.fill((6, 4, 16, 110))
 
     def desenhar(self, tela):
         largura, altura = tela.get_size()
+        tempo = pygame.time.get_ticks() / 1000
 
         # cores
-        cor_fundo = (15, 18, 28)
         cor_titulo = (255, 215, 0)
-        cor_texto = (235, 235, 235)
-        cor_texto2 = (210, 210, 210)
+        cor_texto = (235, 230, 215)
+        cor_texto2 = (185, 178, 200)
+
+        cor_fundo = (15, 18, 28)
         cor_detalhe = (196, 164, 96)
 
-        tela.fill(cor_fundo)
+        self.cenario.desenhar(tela, tempo)
+        tela.blit(self.escurecer, (0, 0))
+
+        for k in range(18):
+            x = (k * 97 + 40) % largura
+            y = altura - ((tempo * (18 + k % 5 * 6) + k * 53) % (altura + 40))
+            brilho = int(160 + 90 * math.sin(tempo * 3 + k))
+            pygame.draw.rect(tela, (255, brilho, 90), (x + int(math.sin(tempo + k) * 8), y, 3, 3))
 
         #margem
-        margem_x = 20
-        margem_y = 20
-        largura_moldura = largura - 40
-        altura_moldura = altura - 40
+        pygame.draw.rect(tela, cor_fundo, (0, 0, largura, altura), 14)
+        pygame.draw.rect(tela, cor_detalhe, (20, 20, largura - 40, altura - 40), 2)
 
-        pygame.draw.rect(
-            tela,
-            cor_detalhe,
-            (margem_x, margem_y, largura_moldura, altura_moldura),
-            2
-        )
+        painel = desenhar_caixa(tela, (330, 120, 600, 300))
+        centro = painel.centerx
 
         # título
-        titulo = self.fonte_titulo.render(
-            "VOCÊ VENCEU!", True, cor_titulo
-        )
-        tela.blit(
-            titulo,
-            titulo.get_rect(center=(largura // 2, 180))
-        )
+        sombra = self.fonte_titulo.render("VOCÊ VENCEU!", True, (40, 24, 6))
+        titulo = self.fonte_titulo.render("VOCÊ VENCEU!", True, cor_titulo)
+        tela.blit(sombra, sombra.get_rect(center=(centro + 3, painel.y + 70)))
+        tela.blit(titulo, titulo.get_rect(center=(centro, painel.y + 66)))
 
         # linha decorativa
-        pygame.draw.line(
-            tela,
-            cor_detalhe,
-            (largura // 2 - 180, 245),
-            (largura // 2 + 180, 245),
-            2
-        )
+        y_linha = painel.y + 112
+        pygame.draw.line(tela, DOURADO, (centro - 200, y_linha), (centro - 14, y_linha), 2)
+        pygame.draw.line(tela, DOURADO, (centro + 14, y_linha), (centro + 200, y_linha), 2)
+        pygame.draw.polygon(tela, DOURADO, [(centro, y_linha - 7), (centro + 7, y_linha), (centro, y_linha + 7), (centro - 7, y_linha)])
 
         # textos
-        mensagem = self.fonte_texto.render(
-            "Você concluiu sua missão!", True, cor_texto
-        )
-        reiniciar = self.fonte_texto.render(
-            "Pressione R para jogar novamente.", True, cor_texto2
-        )
-        sair = self.fonte_texto.render(
-            "Pressione ESC para sair.", True, cor_texto2
-        )
+        mensagem = self.fonte_texto.render("Você concluiu sua missão!", False, cor_texto)
+        tela.blit(mensagem, mensagem.get_rect(center=(centro, painel.y + 144)))
 
-        tela.blit(
-            mensagem,
-            mensagem.get_rect(center=(largura // 2, 300))
-        )
-        tela.blit(
-            reiniciar,
-            reiniciar.get_rect(center=(largura // 2, 380))
-        )
-        tela.blit(
-            sair,
-            sair.get_rect(center=(largura // 2, 420))
-        )
+        opcoes = [("R", "Jogar novamente"), ("ESC", "Sair")]
+        espaco = 26
+        total = sum(largura_comando(tecla, texto, self.fonte_opcoes) for tecla, texto in opcoes) + espaco * (len(opcoes) - 1)
+        x = centro - total // 2
+        for tecla, texto in opcoes:
+            desenhar_comando(tela, x, painel.bottom - 66, tecla, texto, self.fonte_opcoes)
+            x += largura_comando(tecla, texto, self.fonte_opcoes) + espaco
+
     def processar_evento(self, evento):
         if evento.type == pygame.KEYDOWN: #caso o evento seja uma tecla pressionada
             if evento.key == pygame.K_r: #caso o evento seja a tecla r

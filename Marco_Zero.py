@@ -1,9 +1,11 @@
 import pygame
+from efeitos_combate import EfeitosCombate
+from mapa import carregar_fundo
 import os
 from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
-class MarcoZero:
+class MarcoZero(EfeitosCombate):
     def __init__(self, tela, sons):
         self.tela = tela
         self.sons = sons
@@ -164,6 +166,9 @@ class MarcoZero:
         # Status
         self.vida_flagelo = 100
         self.vida_levi = 100
+
+        self.cenario = None
+        self.cenario_frente = None
         self.levi_atigindo_ate = 0
 
         # Fase dos combate
@@ -178,6 +183,10 @@ class MarcoZero:
         self.recarga_sign = 0
         self.mostrar_golpe_ate = 0
         self.angulo_golpe = 0
+        self.inicio_golpe = 0
+        self.lado_golpe = 1
+        self.bloqueio_ate = 0
+        self.carregar_efeitos()
         self.levi_atigindo_ate = 0
         self.flagelo_atingido_ate = 0
 
@@ -301,6 +310,7 @@ class MarcoZero:
                         self.sons.tocar("impacto_flagelo")
                     else:
                         self.cargas_ftll -= 1
+                        self.bloqueio_ate = pygame.time.get_ticks() + 150
                         self.sons.tocar("defesa")
 
                         if self.cargas_ftll == 0:
@@ -397,7 +407,9 @@ class MarcoZero:
 
         self.recarga_sign = 0.4
         self.angulo_golpe = 0
-        self.mostrar_golpe_ate = pygame.time.get_ticks() + 120
+        self.lado_golpe = -self.lado_golpe
+        self.inicio_golpe = pygame.time.get_ticks()
+        self.mostrar_golpe_ate = self.inicio_golpe + 180
 
         self.sons.tocar("ataque_levi")
 
@@ -420,7 +432,7 @@ class MarcoZero:
 
             self.sons.tocar("impacto_levi")
 
-    def desenhar(self):
+    def desenhar_cenario(self):
         largura, altura = self.tela.get_size()
 
         self.tela.fill((12, 20, 33))
@@ -950,6 +962,18 @@ class MarcoZero:
 
         self.tela.blit(titulo, posicao)
 
+    def desenhar(self):
+        largura, altura = self.tela.get_size()
+
+        if self.cenario is None:
+            self.cenario = carregar_fundo("marco_zero")
+            self.cenario_frente = carregar_fundo("marco_zero_frente", True)
+
+        if self.cenario:
+            self.tela.blit(self.cenario, (0, 0))
+        else:
+            self.desenhar_cenario()
+
         self.jogador.desenhar(self.tela)
 
         if self.fase_flagelo == 2:
@@ -1069,13 +1093,7 @@ class MarcoZero:
         )
 
         if self.defendendo:
-            pygame.draw.circle(
-                self.tela,
-                (70, 160, 255),
-                self.centro_jogador(),
-                26,
-                3
-            )
+            self.desenhar_escudo(pygame.time.get_ticks())
 
         if pygame.time.get_ticks() < self.levi_atigindo_ate:
             pygame.draw.circle(
@@ -1085,6 +1103,9 @@ class MarcoZero:
                 26,
                 3
             )
+
+        if self.cenario_frente:
+            self.tela.blit(self.cenario_frente, (0, 0))
 
         # Contador de FTLL
         limite_ftll = 2 if self.fase_flagelo == 1 else 1
@@ -1136,17 +1157,7 @@ class MarcoZero:
         agora = pygame.time.get_ticks()
 
         if agora < self.mostrar_golpe_ate:
-            direcao = self.direcao_inimigo().rotate(self.angulo_golpe)
-            inicio = self.centro_jogador() + direcao * 18
-            fim = self.centro_jogador() + direcao * 70
-
-            pygame.draw.line(
-                self.tela,
-                (255, 255, 255),
-                inicio,
-                fim,
-                5
-            )
+            self.desenhar_espada(agora)
 
         
         self.tela.blit(nome_levi, (20, 35))

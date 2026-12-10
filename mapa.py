@@ -1,4 +1,32 @@
+import os
 import pygame
+
+PASTA_CENARIOS = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "assets", "imagens", "cenarios"
+)
+
+imagens_carregadas = {}
+
+
+def carregar_fundo(nome, transparente=False):
+    if nome in imagens_carregadas:
+        return imagens_carregadas[nome]
+
+    caminho = os.path.join(PASTA_CENARIOS, f"{nome}.png")
+    imagem = None
+
+    if os.path.exists(caminho):
+        imagem = pygame.transform.scale(pygame.image.load(caminho), (960, 540))
+
+        if pygame.display.get_surface() is not None:
+            if transparente:
+                imagem = imagem.convert_alpha()
+            else:
+                imagem = imagem.convert()
+
+    imagens_carregadas[nome] = imagem
+    return imagem
+
 
 class Mapa:
     def __init__(self, nome="exterior_cin"):
@@ -74,7 +102,18 @@ class Mapa:
         ]
            
 
+        self.fundo = carregar_fundo(self.nome)
+        self.frente = carregar_fundo(self.nome + "_frente", True)
+
+    def desenhar_frente(self, tela):
+        if self.frente:
+            tela.blit(self.frente, (0, 0))
+
     def desenhar(self, tela):
+        if self.fundo:
+            tela.blit(self.fundo, (0, 0))
+            return
+
         tela.fill((185, 180, 169))
 
         if self.nome == "corredor1_cin":
