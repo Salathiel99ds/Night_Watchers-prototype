@@ -1,4 +1,5 @@
 import pygame
+from mapa import carregar_fundo
 import os
 from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
@@ -164,6 +165,9 @@ class MarcoZero:
         # Status
         self.vida_flagelo = 100
         self.vida_levi = 100
+
+        self.cenario = None
+        self.cenario_frente = None
         self.levi_atigindo_ate = 0
 
         # Fase dos combate
@@ -420,7 +424,7 @@ class MarcoZero:
 
             self.sons.tocar("impacto_levi")
 
-    def desenhar(self):
+    def desenhar_cenario(self):
         largura, altura = self.tela.get_size()
 
         self.tela.fill((12, 20, 33))
@@ -950,6 +954,18 @@ class MarcoZero:
 
         self.tela.blit(titulo, posicao)
 
+    def desenhar(self):
+        largura, altura = self.tela.get_size()
+
+        if self.cenario is None:
+            self.cenario = carregar_fundo("marco_zero")
+            self.cenario_frente = carregar_fundo("marco_zero_frente", True)
+
+        if self.cenario:
+            self.tela.blit(self.cenario, (0, 0))
+        else:
+            self.desenhar_cenario()
+
         self.jogador.desenhar(self.tela)
 
         if self.fase_flagelo == 2:
@@ -1085,6 +1101,9 @@ class MarcoZero:
                 26,
                 3
             )
+
+        if self.cenario_frente:
+            self.tela.blit(self.cenario_frente, (0, 0))
 
         # Contador de FTLL
         limite_ftll = 2 if self.fase_flagelo == 1 else 1
