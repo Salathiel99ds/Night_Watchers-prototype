@@ -12,7 +12,7 @@ from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
 from sons import Sons
-from Telas.caixas import desenhar_caixa, fonte_pixel
+from Telas.caixas import DOURADO, desenhar_caixa, fonte_pixel
 from Telas.cenario_noturno import carregar_fonte
 
 NOMES_SALAS = {
@@ -33,6 +33,18 @@ SAIDAS = {
     "jardim_interno": [(464, 16, "cima", None), (944, 270, "direita", None)],
     "corredor2_cin": [(16, 270, "esquerda", None), (944, 270, "direita", "itens")],
 }
+
+POSICOES_MINIMAPA = {
+    "exterior_cin": (0, 0), "entrada_cin": (1, 0), "hall_cin": (2, 1),
+    "corredor1_cin": (1, 1), "corredor2_cin": (3, 1), "jardim_interno": (2, 2),
+    "grad05": (4, 1),
+}
+
+LIGACOES_MINIMAPA = [
+    ("exterior_cin", "entrada_cin"), ("entrada_cin", "hall_cin"), ("hall_cin", "corredor1_cin"),
+    ("hall_cin", "corredor2_cin"), ("hall_cin", "jardim_interno"),
+    ("corredor1_cin", "jardim_interno"), ("corredor2_cin", "grad05"),
+]
 
 class Jogo:
     def __init__(self):
@@ -75,6 +87,7 @@ class Jogo:
         self.catraca_bloqueada = False
 
         self.sala_anterior = None
+        self.salas_visitadas = set()
         self.fade_ate = 0
         self.banner_ate = 0
         self.fonte_banner = carregar_fonte("Cinzel.ttf", 34)
@@ -142,6 +155,7 @@ class Jogo:
 
         self.catraca_bloqueada = False
         self.sala_anterior = None
+        self.salas_visitadas = set()
 
     def recomecar_batalha(self):
         self.sons.parar("derrota")
@@ -186,6 +200,37 @@ class Jogo:
             pontos = [(12 + dx, 12 + dy) for dx, dy in pontas[direcao]]
             pygame.draw.polygon(seta, (*cor, int(110 + 140 * pulso)), pontos)
             self.tela.blit(seta, seta.get_rect(center=(x, y)))
+
+    def desenhar_minimapa(self):
+        largura_sala, altura_sala, espaco = 24, 14, 10
+        painel = pygame.Rect(0, 0, 5 * (largura_sala + espaco) - espaco + 36, 3 * (altura_sala + espaco) - espaco + 36)
+        if self.mapa.nome == "hall_cin":
+            painel.bottomleft = (12, self.tela.get_height() - 10)
+        else:
+            painel.topright = (self.tela.get_width() - 12, 10)
+        painel = desenhar_caixa(self.tela, painel, DOURADO, 215)
+
+        def retangulo(nome):
+            coluna, linha = POSICOES_MINIMAPA[nome]
+            return pygame.Rect(painel.x + 18 + coluna * (largura_sala + espaco),
+                               painel.y + 18 + linha * (altura_sala + espaco),
+                               largura_sala, altura_sala)
+
+        for a, b in LIGACOES_MINIMAPA:
+            if a in self.salas_visitadas and b in self.salas_visitadas:
+                pygame.draw.line(self.tela, (150, 140, 120), retangulo(a).center, retangulo(b).center, 3)
+
+        piscar = (pygame.time.get_ticks() // 400) % 2 == 0
+        for nome in POSICOES_MINIMAPA:
+            sala = retangulo(nome)
+            if nome == self.mapa.nome:
+                pygame.draw.rect(self.tela, (8, 6, 14), sala.inflate(4, 4))
+                pygame.draw.rect(self.tela, (255, 215, 0) if piscar else (200, 150, 40), sala)
+            elif nome in self.salas_visitadas:
+                pygame.draw.rect(self.tela, (8, 6, 14), sala.inflate(4, 4))
+                pygame.draw.rect(self.tela, (120, 125, 150), sala)
+            else:
+                pygame.draw.rect(self.tela, (70, 66, 90), sala, 2)
 
     def desenhar_banner(self):
         restante = self.banner_ate - pygame.time.get_ticks()
@@ -668,6 +713,7 @@ class Jogo:
 
                 if self.mapa.nome != self.sala_anterior:
                     self.sala_anterior = self.mapa.nome
+                    self.salas_visitadas.add(self.mapa.nome)
                     self.fade_ate = pygame.time.get_ticks() + 350
                     self.banner_ate = pygame.time.get_ticks() + 2200
 
@@ -748,6 +794,7 @@ class Jogo:
 
 
                 self.desenhar_setas_saida()
+                self.desenhar_minimapa()
                 self.desenhar_prompt_interacao()
                 self.desenhar_banner()
 
