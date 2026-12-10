@@ -14,9 +14,12 @@
 <p align="center">
   <a href="#sobre-o-jogo">Sobre</a> •
   <a href="#jogabilidade">Jogabilidade</a> •
+  <a href="#instalação-e-execução">Instalação</a> •
   <a href="#controles-do-jogo">Controles</a> •
   <a href="#sistema-de-combate">Combate</a> •
   <a href="#capturas-de-tela">Capturas</a> •
+  <a href="#estrutura-do-código">Estrutura</a> •
+  <a href="#testes-automatizados-e-integração-contínua">Testes e CI</a> •
   <a href="#divisão-das-responsabilidades">Equipe</a>
 </p>
 
@@ -66,7 +69,30 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 - Seletor de dificuldade (Fácil, Normal e Difícil) no menu inicial.
 - Checkpoint no combate final, estatísticas da partida e recorde de tempo.
 
-### Controles do jogo
+## Instalação e execução
+
+O projeto utiliza Python e Pygame. Recomenda-se o Python 3.11, versão utilizada no ambiente de integração contínua.
+
+Clone o repositório:
+
+```bash
+git clone https://github.com/Salathiel99ds/Night_Watchers-prototype.git
+cd Night_Watchers-prototype
+```
+
+Instale as dependências:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Execute o jogo:
+
+```bash
+python main.py
+```
+
+## Controles do jogo
 
 **Exploração**
 
@@ -102,7 +128,7 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 
 O sistema de movimentação permite caminhar e correr em oito direções. A corrida é ativada automaticamente após um segundo de movimentação contínua ou ao pressionar duas vezes uma tecla de movimento em um intervalo de até 0,3 segundo. Durante a corrida, Levi levanta uma pequena poeira atrás dos pés.
 
-### Fluxo da partida
+## Fluxo da partida
 
 1. **Menu inicial:** o jogador escolhe a dificuldade e inicia a partida.
 2. **Introdução:** uma sequência narrativa apresenta Recife, o Flagelo e o CIn, com o texto surgindo letra por letra.
@@ -238,6 +264,57 @@ Ao vencer, o jogador visualiza o tempo da partida, os itens coletados, os golpes
 | <img src="docs/imagens/vitoria.png" alt="Tela de vitória"> | <img src="docs/imagens/creditos.png" alt="Créditos"> |
 | Vitória com estatísticas e recorde | Créditos da equipe |
 
+## Estrutura do código
+
+O projeto utiliza uma arquitetura modular, separando as responsabilidades de exploração, combate, narrativa, interfaces, recursos audiovisuais e validação automatizada.
+
+| Arquivo ou diretório | Responsabilidade |
+| --- | --- |
+| `main.py` | Gerenciamento do fluxo principal, estados do jogo, exploração e integração dos módulos. |
+| `mapa.py` | Organização dos cenários, obstáculos, colisões e transições entre ambientes. |
+| `Marco_Zero.py` | Sistema de combate, comportamento do Flagelo, habilidades e fases da batalha. |
+| `efeitos_combate.py` | Efeitos visuais associados ao combate. |
+| `sons.py` | Gerenciamento das músicas e dos efeitos sonoros. |
+| `personagens/` | Classes, movimentação e representação dos personagens. |
+| `Cutscenes/` | Sequências narrativas, diálogos e efeitos de escrita. |
+| `Telas/` | Menus, introdução, tutorial, pausa, derrota, vitória e créditos. |
+| `Testes/` | Testes automatizados dos diferentes sistemas do jogo. |
+| `assets/` | Recursos gráficos e audiovisuais. |
+| `ferramentas/` | Scripts auxiliares para geração de recursos gráficos. |
+| `docs/` | Imagens e recursos utilizados na documentação. |
+| `.github/workflows/` | Configuração da integração contínua com GitHub Actions. |
+| `requirements.txt` | Dependências necessárias para executar o projeto. |
+
+Essa organização facilita a manutenção, a identificação de erros, o desenvolvimento colaborativo e a expansão futura do protótipo.
+
+## Testes automatizados e integração contínua
+
+O projeto conta com uma suíte de testes automatizados desenvolvida com o módulo `unittest` do Python, organizada no diretório `Testes/`.
+
+Os testes abrangem diferentes sistemas do jogo:
+
+- Movimentação e comportamento do jogador.
+- Coleta de objetos.
+- Mapas, colisões e transições entre cenários.
+- Sistema de combate e habilidades.
+- Interface e HUD.
+- Cutscenes e sequências narrativas.
+- Telas do jogo.
+- Recursos sonoros.
+- Integração entre os módulos.
+
+Para executar os testes localmente:
+
+```bash
+python -m unittest discover -s Testes -v
+```
+
+O projeto também utiliza GitHub Actions para integração contínua (CI), realizando verificações automatizadas do código e executando a suíte de testes em ambiente Linux com Python 3.11.
+
+Essa abordagem auxilia na identificação de falhas, na prevenção de regressões e na manutenção da estabilidade do projeto durante o desenvolvimento colaborativo.
+
+[Consultar histórico de verificações automatizadas](https://github.com/Salathiel99ds/Night_Watchers-prototype/actions)
+
 ## Conceitos da disciplina aplicados
 
 Durante o desenvolvimento do Night Watchers, foram utilizados diversos conceitos abordados ao longo da disciplina de Introdução à Programação.
@@ -274,7 +351,7 @@ Durante o desenvolvimento do Night Watchers, foram utilizados diversos conceitos
 
 | Integrante | Responsabilidades |
 | :--- | :--- |
-| **José Salathiel (jsma)** | Idealização do projeto, desenvolvimento da narrativa, estrutura principal do código, construção dos cenários, colisões, transições, coletáveis e resolução de problemas durante a integração. |
+| **José Salathiel (jsma)** | Idealização do projeto, desenvolvimento e adaptação da narrativa, estrutura principal do código, construção dos cenários, colisões, transições, coletáveis, integração dos módulos, refatoração da arquitetura, desenvolvimento e balanceamento das duas fases do combate final, implementação das condições de Barricades, testes automatizados e configuração da integração contínua com GitHub Actions. |
 | **João Marcelo (jmfs3)** | Desenvolvimento do código, correção de erros, implementação da tela de derrota, auxílio na documentação e preparação da apresentação. |
 | **Francisco Gabriel (fgbg)** | Criação e integração das sprites, movimentação direcional, recursos gráficos em pixel art (cenários, telas, caixas de diálogo e fase vampírica do Flagelo), fontes, ajustes nas interfaces, organização dos arquivos de imagem e recursos extras (pausa, checkpoint, minimapa, estatísticas, créditos, dificuldade, músicas e efeitos de combate). |
 | **João Moinhos (jamm)** | Desenvolvimento do código, criação e integração do menu inicial, tutorial, tela de derrota, produção de sprites e correção de falhas. |
