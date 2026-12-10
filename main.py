@@ -202,12 +202,19 @@ class Jogo:
         except (OSError, ValueError):
             pass
 
+        if type(melhor) is not int or melhor <= 0:
+            melhor = None
+
+        if segundos <= 0:
+            return(melhor if melhor is not None else 0), False
+
         if melhor is None or segundos < melhor:
             try:
                 with open(caminho, "w", encoding="utf-8") as arquivo:
                     json.dump({"melhor_tempo": segundos}, arquivo)
             except OSError:
-                pass
+                return(melhor if melhor is not None else segundos), False
+            
             return segundos, True
 
         return melhor, False
