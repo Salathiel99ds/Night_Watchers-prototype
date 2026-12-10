@@ -1,4 +1,5 @@
 import pygame
+from mapa import carregar_fundo
 
 class CutsceneGrad05:
     def __init__(self):
@@ -99,6 +100,8 @@ class CutsceneGrad05:
         self.finalizada = False
         self.mostrando_sala = True
 
+        self.fundo = carregar_fundo("grad05")
+
     def processar_evento(self, evento):
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_SPACE:
@@ -115,7 +118,7 @@ class CutsceneGrad05:
                 else:
                     self.finalizada = True 
 
-    def desenhar(self, tela):
+    def desenhar_sala(self, tela):
         # Limpa a tela
         tela.fill((15, 15, 25))
 
@@ -565,6 +568,16 @@ class CutsceneGrad05:
                 2,
                 border_radius=9
             )
+
+    def desenhar(self, tela):
+        if self.fundo:
+            tela.blit(self.fundo, (0, 0))
+
+            faixa = pygame.Surface((960, 44), pygame.SRCALPHA)
+            faixa.fill((10, 8, 16, 190))
+            tela.blit(faixa, (0, 488))
+        else:
+            self.desenhar_sala(tela)
 
         # Apresentação inicial do grad05
         if self.mostrando_sala:
