@@ -346,11 +346,10 @@ class TelaTutorial(EfeitosCombate):
 
         if self.etapa == 0:
             self.desenhar_caixa(tela, "TUTORIAL", [
-                ("WASD", "Mova Levi com WASD ou as setas (toque duplo: correr)."),
+                ("WASD", "Mova Levi com WASD ou as setas."),
                 ("J", "Sign (ataque normal)"),
-                ("K", "FTLL (defesa; na hora exata atordoa o chefe)"),
+                ("K", "FTLL (defesa, segure)"),
                 ("L", "Barricades (sequência de golpes)"),
-                ("SHIFT", "Esquiva (na luta contra o Flagelo)"),
                 ("ENTER", "Pressione ENTER para começar")
             ])
 
