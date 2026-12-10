@@ -27,6 +27,24 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 - Sistema de coleta e interação com objetos.
 - Cutscenes e diálogos relacionados à narrativa.
 - Telas de início, tutorial, vitória e derrota.
+- Sistema de áudio com 15 efeitos sonoros, incluindo coleta de objetos, movimentação, combate, navegação no menu, vitória e derrota.
+
+### Controles do jogo
+
+| Tecla | Função |
+| :--- | :--- |
+| WASD ou setas direcionais | Movimentar Levi. |
+| E | Interagir com o smartphone. |
+| Espaço | Fechar mensagens dos coletáveis e avançar os diálogos. |
+| J | Executar o ataque Sign. |
+| K | Utilizar a defesa FTLL, mantendo a tecla pressionada. |
+| L | Ativar Barricades quando disponível. |
+| Espaço (repetidamente) | Executar a sequência de golpes do Barricades. |
+| Enter | Confirmar opções no menu e avançar etapas do tutorial. |
+| R | Reiniciar a partida nas telas de vitória e derrota. |
+| F3 | Ativar ou desativar a exibição de FPS no título da janela. |
+
+O sistema de movimentação permite caminhar e correr em oito direções. A corrida é ativada automaticamente após um segundo de movimentação contínua ou ao pressionar duas vezes uma tecla de movimento em um intervalo de até 0,3 segundo.
 
 ## Objetos coletáveis
 
@@ -40,7 +58,9 @@ Diferentemente de coletáveis utilizados apenas para aumentar a pontuação do j
 
 A obtenção de cada objeto é registrada por meio de variáveis booleanas, utilizadas para controlar a progressão e impedir que uma mesma coleta ocorra repetidamente.
 
-A exibição individual das quantidades coletadas encontra-se em desenvolvimento.
+A interface do jogo apresenta um contador geral dos itens coletados e contadores individuais para o crachá, o jornal e o smartphone, permitindo ao jogador acompanhar seu progresso durante a exploração.
+
+O crachá e o jornal são coletados automaticamente por meio da colisão do personagem com os objetos, enquanto o smartphone exige a interação pela tecla E. A coleta dos três itens é obrigatória para liberar o acesso à Grad05 e prosseguir para a etapa final da narrativa.
 
 ## Cenários
 
@@ -58,7 +78,27 @@ Atualmente, a exploração do Centro de Informática é dividida nos seguintes a
 
 O Hall funciona como ponto de conexão entre diferentes partes do edifício. A presença de obstáculos em determinadas passagens faz com que o jogador explore caminhos alternativos.
 
-Além dos ambientes do CIn, o projeto conta com o desenvolvimento de uma representação noturna do Marco Zero do Recife, local previsto para o encerramento do segmento narrativo adaptado.
+Além dos ambientes do CIn, o jogo conta com uma representação noturna do Marco Zero do Recife, integrada à progressão da história e destinada ao combate final entre Levi e o Flagelo Fulgurante, encerrando o segmento narrativo adaptado.
+
+## Sistema de combate
+
+O combate final ocorre no Marco Zero do Recife, onde Levi enfrenta o Flagelo Fulgurante em duas fases: humana e vampírica.
+
+### Mecânicas de combate
+
+- **Sign (J):** ataque principal de Levi, causando 8 pontos de dano na primeira fase e 12 na segunda.
+
+- **FTLL (K):** habilidade defensiva utilizada ao manter a tecla pressionada. Possui duas cargas na primeira fase e uma na segunda.
+
+- **Barricades (L):** habilidade especial disponível exclusivamente na segunda fase, quando Levi possui entre 1 e 10 pontos de vida e o Flagelo entre 1 e 25 pontos de vida.
+
+### Fases do combate
+
+Na primeira fase, o jogador deve reduzir a vida do Flagelo a zero utilizando Sign para iniciar a segunda fase.
+
+Na segunda fase, o Flagelo recupera sua vida e apresenta ataques mais rápidos e maior dano. O ataque Sign não consegue derrotá-lo definitivamente, sendo necessário utilizar Barricades.
+
+Após ativar Barricades, o jogador deve pressionar a tecla Espaço oito vezes em até três segundos. Caso consiga, derrotará o Flagelo. Caso contrário, Levi será derrotado.
 
 ## Capturas de tela
 
@@ -82,18 +122,26 @@ O código foi dividido em diferentes arquivos para facilitar a organização, a 
 
 ```text
 Night_Watchers-prototype/
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 ├── assets/
 ├── personagens/
 │   └── jogador.py
 ├── Cutscenes/
-│   └── Cut_scene_grad05.py
+│   ├── Cut_scene_grad05.py
+│   └── Cut_scene_mz.py
+├── Telas/
+│   ├── game_over.py
+│   ├── tela_start.py
+│   ├── tela_tutorial.py
+│   └── tela_vitoria.py
+├── Testes/
 ├── main.py
 ├── mapa.py
 ├── Marco_Zero.py
-├── game_over.py
-├── tela_start.py
-├── tela_tutorial.py
-├── tela_vitoria.py
+├── sons.py
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
@@ -104,19 +152,27 @@ Night_Watchers-prototype/
 
 - **mapa.py:** reúne os cenários do Centro de Informática, incluindo a representação dos ambientes e a definição das áreas de colisão.
 
-- **personagens/jogador.py:** responsável pela movimentação e representação do personagem controlado pelo jogador.
+- **personagens/jogador.py:** responsável pela movimentação, representação e colisões do personagem controlado pelo jogador.
 
-- **Marco_Zero.py:** arquivo destinado à construção do cenário do Marco Zero e à sua futura integração com o restante do jogo.
+- **Marco_Zero.py:** responsável pelo cenário do Marco Zero, integrado à progressão do jogo, e pelas mecânicas do combate final contra o Flagelo Fulgurante.
 
-- **Cutscenes:** diretório destinado às sequências narrativas, incluindo a cutscene da Grad05.
+- **Cutscenes/:** diretório destinado às sequências narrativas da Grad05 e do Marco Zero.
 
-- **tela_start.py, tela_tutorial.py, tela_vitoria.py e game_over.py:** arquivos responsáveis pelas diferentes interfaces do jogo.
+- **Telas/:** diretório que reúne as interfaces de início, tutorial, vitória e derrota.
 
-- **assets:** diretório destinado ao armazenamento dos recursos gráficos e audiovisuais utilizados no projeto.
+- **sons.py:** responsável pelo carregamento, gerenciamento, controle de volume e reprodução dos efeitos sonoros do jogo.
+
+- **assets/:** diretório destinado ao armazenamento dos recursos gráficos e audiovisuais utilizados no projeto.
+
+- **Testes/:** diretório que reúne os testes automatizados das funcionalidades do jogo.
+
+- **requirements.txt:** arquivo que define as dependências necessárias para executar o projeto.
+
+- **.github/workflows/tests.yml:** arquivo de configuração da integração contínua e da execução automatizada dos testes pelo GitHub Actions.
 
 ## Como executar
 
-É necessário possuir Python 3 instalado no computador.
+É necessário possuir o Git e o Python instalados no computador. Recomenda-se utilizar o Python 3.11 ou 3.13 para garantir a compatibilidade com o Pygame.
 
 Clone o repositório:
 
@@ -130,10 +186,10 @@ Acesse a pasta do projeto:
 cd Night_Watchers-prototype
 ```
 
-Instale a biblioteca Pygame:
+Instale as dependências:
 
 ```bash
-python -m pip install pygame
+python -m pip install -r requirements.txt
 ```
 
 Execute o arquivo principal:
@@ -141,6 +197,43 @@ Execute o arquivo principal:
 ```bash
 python main.py
 ```
+
+Caso existam diferentes versões do Python instaladas no Windows, é possível utilizar o Python 3.13 explicitamente:
+
+```powershell
+py -3.13 -m pip install -r requirements.txt
+py -3.13 main.py
+```
+
+## Testes automatizados e integração contínua
+
+O projeto possui 176 testes automatizados, desenvolvidos utilizando a biblioteca unittest do Python e organizados em 10 arquivos no diretório Testes/.
+
+Os testes abrangem as seguintes funcionalidades:
+
+- Movimentação e colisões do jogador.
+- Mapas e transições entre cenários.
+- Sistema de coleta de objetos.
+- Interface e contadores (HUD).
+- Mecânicas de combate.
+- Telas e menus.
+- Cutscenes e diálogos.
+- Sistema de efeitos sonoros.
+- Integração entre os componentes do jogo.
+
+### Execução dos testes
+
+Para executar os testes localmente, utilize o comando:
+
+```bash
+python -m unittest discover -s Testes -v
+```
+
+### Integração contínua
+
+O projeto utiliza GitHub Actions para automatizar a validação do código em pushes e Pull Requests direcionados à branch principal (main).
+
+O workflow, definido em .github/workflows/tests.yml, realiza a instalação das dependências, a verificação da sintaxe, a validação das importações das interfaces e a execução dos testes automatizados.
 
 ## Conceitos da disciplina aplicados
 
@@ -151,6 +244,10 @@ Durante o desenvolvimento do Night Watchers, foram utilizados diversos conceitos
 - **Laços de repetição:** utilizados no loop principal, no processamento dos eventos e na renderização dos elementos presentes nos cenários.
 
 - **Listas e tuplas:** utilizadas para armazenar obstáculos, mensagens, coordenadas, dimensões e cores.
+
+- **Dicionários:** utilizados para organizar os efeitos sonoros, armazenar sprites direcionais e associar informações a chaves específicas.
+
+- **Conjuntos (sets):** utilizados para controlar as teclas de movimentação pressionadas e identificar novos acionamentos durante a movimentação do personagem.
 
 - **Variáveis booleanas:** utilizadas para registrar a obtenção dos coletáveis e controlar a execução de determinados eventos.
 
@@ -226,6 +323,18 @@ Essas dificuldades contribuíram para uma melhor compreensão do controle de ver
 Por se tratar da adaptação de um universo narrativo mais amplo, foi necessário estabelecer quais elementos poderiam ser desenvolvidos dentro do escopo da disciplina.
 
 Parte da história original precisou ser condensada ou adaptada, buscando preservar sua identidade sem comprometer a viabilidade técnica do protótipo.
+
+### Balanceamento do combate
+
+O desenvolvimento do combate final exigiu ajustes nos valores de dano, na velocidade dos ataques, nas cargas de defesa e nas condições de ativação das habilidades especiais.
+
+A implementação das duas fases do Flagelo Fulgurante também exigiu a adaptação do tutorial para manter a coerência entre as instruções apresentadas e as mecânicas do combate.
+
+### Testes automatizados e integração contínua
+
+A integração das diferentes funcionalidades exigiu a validação do comportamento do jogo após as alterações realizadas pelos integrantes.
+
+Para auxiliar nesse processo, foram implementados testes automatizados com unittest e um sistema de integração contínua pelo GitHub Actions, permitindo identificar falhas e verificar se novas alterações comprometem funcionalidades existentes.
 
 ## Divisão das responsabilidades
 
