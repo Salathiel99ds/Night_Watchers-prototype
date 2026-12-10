@@ -302,7 +302,7 @@ class CenarioNoturno:
 
         self.desenhar_cena(self.rascunho, tempo)
         pygame.transform.scale(self.rascunho, self.pequeno.get_size(), self.pequeno)
-        pygame.transform.scale(self.pequeno, (self.largura, self.altura), tela)
+        pygame.transform.scale(self.pequeno, tela.get_size(), tela)
 
     def desenhar_cena(self, tela, tempo):
         tela.blit(self.ceu, (0, 0))
