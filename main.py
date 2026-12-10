@@ -1,17 +1,21 @@
 # Bibliotecas Pygame para Night Watchers
 import pygame 
 import os
+import json
+import time
 from Telas.game_over import TelaMorte
 from Telas.tela_vitoria import TelaVitoria 
 from Telas.tela_tutorial import TelaTutorial
 from Telas.tela_start import TelaStart
 from Telas.tela_introducao import TelaIntroducao
+from Telas.tela_pausa import TelaPausa
+from Telas.tela_creditos import TelaCreditos
 from personagens.jogador import Jogador 
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
 from sons import Sons
-from Telas.caixas import desenhar_caixa, fonte_pixel
+from Telas.caixas import DOURADO, desenhar_caixa, fonte_pixel
 from Telas.cenario_noturno import carregar_fonte
 
 NOMES_SALAS = {
@@ -33,6 +37,18 @@ SAIDAS = {
     "corredor2_cin": [(16, 270, "esquerda", None), (944, 270, "direita", "itens")],
 }
 
+POSICOES_MINIMAPA = {
+    "exterior_cin": (0, 0), "entrada_cin": (1, 0), "hall_cin": (2, 1),
+    "corredor1_cin": (1, 1), "corredor2_cin": (3, 1), "jardim_interno": (2, 2),
+    "grad05": (4, 1),
+}
+
+LIGACOES_MINIMAPA = [
+    ("exterior_cin", "entrada_cin"), ("entrada_cin", "hall_cin"), ("hall_cin", "corredor1_cin"),
+    ("hall_cin", "corredor2_cin"), ("hall_cin", "jardim_interno"),
+    ("corredor1_cin", "jardim_interno"), ("corredor2_cin", "grad05"),
+]
+
 class Jogo:
     def __init__(self):
         pygame.init()
@@ -46,8 +62,12 @@ class Jogo:
         self.relogio = pygame.time.Clock()
         self.fps = 144
         self.mostrar_fps = False
+        self.tela_cheia = False
+        self.aviso_texto = ""
+        self.aviso_ate = 0
         self.rodando = True
         self.estado = "menu"
+        self.inicio_partida = pygame.time.get_ticks()
 
         # inicialização das funções
         self.fonte = pygame.font.SysFont("Arial", 36)
@@ -56,6 +76,9 @@ class Jogo:
         self.tela_tutorial = TelaTutorial()
         self.tela_start = TelaStart()
         self.tela_introducao = TelaIntroducao()
+        self.tela_pausa = TelaPausa()
+        self.tela_creditos = TelaCreditos()
+        self.estado_antes_pausa = None
 
         # Cutscenes
         self.cutscene_grad05 = CutsceneGrad05()
@@ -72,6 +95,7 @@ class Jogo:
         self.catraca_bloqueada = False
 
         self.sala_anterior = None
+        self.salas_visitadas = set()
         self.fade_ate = 0
         self.banner_ate = 0
         self.fonte_banner = carregar_fonte("Cinzel.ttf", 34)
@@ -114,6 +138,7 @@ class Jogo:
 
     def reiniciar_partida(self):
         
+        self.tela_morte.pode_continuar = False
         self.sons.parar("vitoria")
         self.sons.parar("derrota")
 
@@ -132,12 +157,103 @@ class Jogo:
         self.cutscene_grad05 = CutsceneGrad05()
         self.cutscene_grad05_iniciada = False
 
-        self.marco_zero = MarcoZero(self.tela, self.sons)
+        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
 
         self.estado = "inicio"
+        self.inicio_partida = pygame.time.get_ticks()
 
         self.catraca_bloqueada = False
         self.sala_anterior = None
+        self.salas_visitadas = set()
+
+    def recomecar_batalha(self):
+        self.sons.parar("derrota")
+        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
+        self.marco_zero.cutscene.ativa = False
+        self.tela_morte.pode_continuar = False
+        self.estado = "marco_zero"
+
+    def preparar_estatisticas(self):
+        segundos = int((pygame.time.get_ticks() - self.inicio_partida) / 1000)
+        recorde, novo_recorde = self.atualizar_recorde(segundos)
+        luta = self.marco_zero
+        self.tela_vitoria.estatisticas = [
+            ("Tempo", f"{segundos // 60:02d}:{segundos % 60:02d}"),
+            ("Itens", f"{len(self.itens_coletados)}/{self.total_itens}"),
+            ("Golpes", luta.golpes_acertados),
+            ("Dano sofrido", luta.dano_recebido),
+            ("Bloqueios", luta.bloqueios),
+            ("Recorde", f"{recorde // 60:02d}:{recorde % 60:02d}" + (" NOVO!" if novo_recorde else "")),
+        ]
+
+    def atualizar_recorde(self, segundos):
+        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recorde.json")
+
+        melhor = None
+        try:
+            with open(caminho, encoding="utf-8") as arquivo:
+                melhor = json.load(arquivo).get("melhor_tempo")
+        except (OSError, ValueError):
+            pass
+
+        if melhor is None or segundos < melhor:
+            try:
+                with open(caminho, "w", encoding="utf-8") as arquivo:
+                    json.dump({"melhor_tempo": segundos}, arquivo)
+            except OSError:
+                pass
+            return segundos, True
+
+        return melhor, False
+
+    def mostrar_aviso(self, texto, duracao):
+        self.aviso_texto = texto
+        self.aviso_ate = pygame.time.get_ticks() + duracao
+
+    def desenhar_aviso(self):
+        if pygame.time.get_ticks() >= self.aviso_ate:
+            return
+
+        texto = self.fonte_jornal.render(self.aviso_texto, False, (255, 230, 160))
+        caixa = texto.get_rect(center=(self.tela.get_width() // 2, 30)).inflate(36, 16)
+        caixa = desenhar_caixa(self.tela, caixa)
+        self.tela.blit(texto, texto.get_rect(center=caixa.center))
+
+    def alternar_tela_cheia(self):
+        self.tela_cheia = not self.tela_cheia
+        tentativas = [pygame.FULLSCREEN | pygame.SCALED] if self.tela_cheia else [0]
+
+        for flags in tentativas:
+            try:
+                nova_tela = pygame.display.set_mode((960, 540), flags)
+                break
+            except pygame.error:
+                continue
+        else:
+            self.tela_cheia = not self.tela_cheia
+            return
+
+        self.tela = nova_tela
+        self.marco_zero.tela = nova_tela
+        self.marco_zero.cutscene.tela = nova_tela
+
+    def salvar_captura(self):
+        pasta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capturas")
+        os.makedirs(pasta, exist_ok=True)
+        nome = time.strftime("captura_%Y%m%d_%H%M%S.png")
+        pygame.image.save(self.tela, os.path.join(pasta, nome))
+        self.mostrar_aviso("Captura salva na pasta capturas", 2000)
+
+    def musica_do_estado(self):
+        if self.estado in ("menu", "tutorial", "introducao", "inicio"):
+            return "exploracao"
+        if self.estado == "marco_zero":
+            if self.marco_zero.monologo_iniciado:
+                return None
+            return "chefe"
+        if self.estado == "pausa":
+            return self.sons.musica_atual
+        return None
 
     def desenhar_prompt_interacao(self):
         if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
@@ -175,6 +291,37 @@ class Jogo:
             pontos = [(12 + dx, 12 + dy) for dx, dy in pontas[direcao]]
             pygame.draw.polygon(seta, (*cor, int(110 + 140 * pulso)), pontos)
             self.tela.blit(seta, seta.get_rect(center=(x, y)))
+
+    def desenhar_minimapa(self):
+        largura_sala, altura_sala, espaco = 24, 14, 10
+        painel = pygame.Rect(0, 0, 5 * (largura_sala + espaco) - espaco + 36, 3 * (altura_sala + espaco) - espaco + 36)
+        if self.mapa.nome == "hall_cin":
+            painel.bottomleft = (12, self.tela.get_height() - 10)
+        else:
+            painel.topright = (self.tela.get_width() - 12, 10)
+        painel = desenhar_caixa(self.tela, painel, DOURADO, 215)
+
+        def retangulo(nome):
+            coluna, linha = POSICOES_MINIMAPA[nome]
+            return pygame.Rect(painel.x + 18 + coluna * (largura_sala + espaco),
+                               painel.y + 18 + linha * (altura_sala + espaco),
+                               largura_sala, altura_sala)
+
+        for a, b in LIGACOES_MINIMAPA:
+            if a in self.salas_visitadas and b in self.salas_visitadas:
+                pygame.draw.line(self.tela, (150, 140, 120), retangulo(a).center, retangulo(b).center, 3)
+
+        piscar = (pygame.time.get_ticks() // 400) % 2 == 0
+        for nome in POSICOES_MINIMAPA:
+            sala = retangulo(nome)
+            if nome == self.mapa.nome:
+                pygame.draw.rect(self.tela, (8, 6, 14), sala.inflate(4, 4))
+                pygame.draw.rect(self.tela, (255, 215, 0) if piscar else (200, 150, 40), sala)
+            elif nome in self.salas_visitadas:
+                pygame.draw.rect(self.tela, (8, 6, 14), sala.inflate(4, 4))
+                pygame.draw.rect(self.tela, (120, 125, 150), sala)
+            else:
+                pygame.draw.rect(self.tela, (70, 66, 90), sala, 2)
 
     def desenhar_banner(self):
         restante = self.banner_ate - pygame.time.get_ticks()
@@ -316,6 +463,16 @@ class Jogo:
                 if evento.type == pygame.QUIT:
                     self.rodando = False
 
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_m:
+                    mudo = self.sons.alternar_mudo()
+                    self.mostrar_aviso("Som desligado" if mudo else "Som ligado", 1500)
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F11:
+                    self.alternar_tela_cheia()
+
+                elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F12:
+                    self.salvar_captura()
+
                 elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_F3:
                     self.mostrar_fps = not self.mostrar_fps
 
@@ -327,24 +484,45 @@ class Jogo:
 
                     if self.tela_introducao.finalizada:
                         self.estado = "inicio"
+                        self.inicio_partida = pygame.time.get_ticks()
 
                 elif self.estado == "menu":
                     selecao_anterior = self.tela_start.selecionada
+                    dificuldade_anterior = self.tela_start.indice_dificuldade
 
                     acao = self.tela_start.processar_evento(evento)
 
-                    if self.tela_start.selecionada != selecao_anterior:
+                    if (self.tela_start.selecionada != selecao_anterior
+                            or self.tela_start.indice_dificuldade != dificuldade_anterior):
                         self.sons.tocar("menu_navegar")
 
                     if acao in ("jogar", "tutorial", "sair"):
                         self.sons.tocar("menu_confirmar")
 
                     if acao == "jogar":
+                        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
                         self.tela_introducao.reiniciar()
                         self.estado = "introducao"
                     elif acao == "tutorial":
                         self.tela_tutorial.reiniciar()
                         self.estado = "tutorial"
+                    elif acao == "sair":
+                        self.rodando = False
+
+                elif (evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE
+                      and self.estado in ("inicio", "marco_zero")):
+                    self.tela_pausa.abrir(self.tela)
+                    self.estado_antes_pausa = self.estado
+                    self.estado = "pausa"
+
+                elif self.estado == "pausa":
+                    acao = self.tela_pausa.processar_evento(evento)
+
+                    if acao == "continuar":
+                        self.estado = self.estado_antes_pausa
+                    elif acao == "menu":
+                        self.reiniciar_partida()
+                        self.estado = "menu"
                     elif acao == "sair":
                         self.rodando = False
 
@@ -369,13 +547,22 @@ class Jogo:
 
                         if acao == "reiniciar":
                             self.reiniciar_partida()
+                        elif acao == "checkpoint":
+                            self.recomecar_batalha()
                         elif acao == "sair":
                             self.rodando = False
+
+                    elif self.estado == "creditos":
+                        if self.tela_creditos.processar_evento(evento) == "voltar":
+                            self.estado = "vitoria"
 
                     elif self.estado == "vitoria":
                         acao = self.tela_vitoria.processar_evento(evento)
 
-                        if acao == "reiniciar":
+                        if acao == "creditos":
+                            self.tela_creditos.reiniciar()
+                            self.estado = "creditos"
+                        elif acao == "reiniciar":
                             self.reiniciar_partida()
                         elif acao == "sair":
                             self.rodando = False
@@ -386,9 +573,6 @@ class Jogo:
 
                     elif evento.key == pygame.K_g:
                         self.estado = "game_over"
-
-                    elif evento.key == pygame.K_ESCAPE:
-                        self.rodando = False
 
                     elif evento.key == pygame.K_e:
                         if self.mapa.nome == "jardim_interno" and not self.smartphone_lido:
@@ -417,11 +601,17 @@ class Jogo:
                 self.tela_tutorial.atualizar(pygame.key.get_pressed(), dt)
                 self.tela_tutorial.desenhar(self.tela)
 
+            elif self.estado == "pausa":
+                self.tela_pausa.desenhar(self.tela)
+
             elif self.estado == "game_over":
                 self.tela_morte.desenhar(self.tela)
 
             elif self.estado == "vitoria":
                 self.tela_vitoria.desenhar(self.tela)
+
+            elif self.estado == "creditos":
+                self.tela_creditos.desenhar(self.tela)
 
             elif self.estado =="cutscene_grad05":
                 self.cutscene_grad05.desenhar(self.tela)
@@ -432,6 +622,8 @@ class Jogo:
                 
                 if self.marco_zero.vida_levi <= 0:
                     self.estado = "game_over"
+                    self.tela_morte.pode_continuar = True
+                    self.tela_morte.nova_dica()
                     self.sons.tocar("derrota")
                 elif (self.marco_zero.vida_flagelo <= 0
                     and self.marco_zero.monologo_iniciado
@@ -440,6 +632,7 @@ class Jogo:
                 ):  
                     self.estado = "vitoria"
                     self.sons.tocar("vitoria")
+                    self.preparar_estatisticas()
 
             else:
                 teclas = pygame.key.get_pressed()
@@ -637,6 +830,7 @@ class Jogo:
 
                 if self.mapa.nome != self.sala_anterior:
                     self.sala_anterior = self.mapa.nome
+                    self.salas_visitadas.add(self.mapa.nome)
                     self.fade_ate = pygame.time.get_ticks() + 350
                     self.banner_ate = pygame.time.get_ticks() + 2200
 
@@ -717,6 +911,7 @@ class Jogo:
 
 
                 self.desenhar_setas_saida()
+                self.desenhar_minimapa()
                 self.desenhar_prompt_interacao()
                 self.desenhar_banner()
 
@@ -729,6 +924,9 @@ class Jogo:
                 if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
 
                     self.desenhar_smartphone()
+
+            self.desenhar_aviso()
+            self.sons.tocar_musica(self.musica_do_estado())
 
             pygame.display.flip()
 
