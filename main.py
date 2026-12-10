@@ -10,6 +10,7 @@ from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
 from sons import Sons
+from Telas.caixas import desenhar_caixa, fonte_pixel
 
 class Jogo:
     def __init__(self):
@@ -56,13 +57,14 @@ class Jogo:
         self.tem_jornal = False
         self.jornal = pygame.Rect(100, 205, 28, 18)
         self.mostrar_jornal_ate = 0
-        self.fonte_jornal = pygame.font.SysFont("Arial", 24)
+        self.fonte_jornal = fonte_pixel(30)
 
         # coleta do smartphone
         self.smartphone_lido = False
         self.smartphone = pygame.Rect(472, 245, 16, 28)
         self.mostrar_smartphone_ate = 0
-        self.fonte_smartphone = pygame.font.SysFont("Arial", 22)
+        self.fonte_smartphone = fonte_pixel(26)
+        self.fonte_relogio = fonte_pixel(64)
 
         # contador de itens
         self.itens_coletados = []
@@ -102,6 +104,116 @@ class Jogo:
         self.estado = "inicio"
 
         self.catraca_bloqueada = False
+
+    def desenhar_jornal(self):
+        escurecer = pygame.Surface(self.tela.get_size(), pygame.SRCALPHA)
+        escurecer.fill((0, 0, 0, 150))
+        self.tela.blit(escurecer, (0, 0))
+
+        titulo = self.fonte_jornal.render("JORNAL ENCONTRADO", False, (255, 215, 0))
+        placa = desenhar_caixa(self.tela, titulo.get_rect(center=(480, 92)).inflate(48, 24))
+        self.tela.blit(titulo, titulo.get_rect(center=placa.center))
+
+        papel = pygame.Rect(170, 120, 620, 330)
+        pygame.draw.rect(self.tela, (20, 16, 12), papel.move(6, 6))
+        pygame.draw.rect(self.tela, (232, 224, 200), papel)
+        pygame.draw.rect(self.tela, (40, 32, 26), papel, 3)
+        
+        cabecalho = self.fonte_jornal.render("GAZETA NOTURNA  -  RECIFE", False, (40, 32, 26))
+        self.tela.blit(cabecalho, cabecalho.get_rect(center=(papel.centerx, papel.top + 26)))
+        pygame.draw.line(self.tela, (40, 32, 26), (papel.left + 20, papel.top + 46), (papel.right - 20, papel.top + 46), 3)
+        pygame.draw.line(self.tela, (40, 32, 26), (papel.left + 20, papel.top + 52), (papel.right - 20, papel.top + 52), 1)
+
+        linha2 = self.fonte_jornal.render("CRISE INSTITUCIONAL EM TODO O BRASIL", False, (30, 24, 20))
+        linha3 = self.fonte_jornal.render("APÓS O MASSACRE DOS TRÊS PODERES", False, (150, 30, 30))
+        linha2 = pygame.transform.scale(linha2, (int(linha2.get_width() * 1.25), int(linha2.get_height() * 1.25)))
+        linha3 = pygame.transform.scale(linha3, (int(linha3.get_width() * 1.25), int(linha3.get_height() * 1.25)))
+        self.tela.blit(linha2, linha2.get_rect(center=(papel.centerx, papel.top + 86)))
+        self.tela.blit(linha3, linha3.get_rect(center=(papel.centerx, papel.top + 124)))
+
+        pygame.draw.line(self.tela, (205, 196, 170), (papel.centerx, papel.top + 150), (papel.centerx, papel.bottom - 4), 3)
+
+        foto = pygame.Rect(papel.left + 24, papel.top + 156, 270, 150)
+        pygame.draw.rect(self.tela, (70, 64, 58), foto)
+        pygame.draw.polygon(self.tela, (110, 102, 92), [
+            (foto.left, foto.bottom), (foto.left + 60, foto.top + 60), (foto.left + 110, foto.top + 95),
+            (foto.left + 160, foto.top + 40), (foto.right, foto.bottom)
+        ])
+        pygame.draw.rect(self.tela, (40, 32, 26), foto, 2)
+
+        for k in range(9):
+            y = papel.top + 162 + k * 16
+            fim = papel.right - 24 - (60 if k == 8 else (k * 23) % 40)
+            pygame.draw.line(self.tela, (150, 142, 124), (papel.centerx + 20, y), (fim, y), 4)
+
+        aviso_espaco = self.fonte_smartphone.render(
+            "ESPAÇO para continuar",
+            False, (200, 200, 210)
+        )
+
+        self.tela.blit(
+            aviso_espaco,
+            aviso_espaco.get_rect(center=(480, 478))
+        )
+
+    def desenhar_smartphone(self):
+        escurecer = pygame.Surface(self.tela.get_size(), pygame.SRCALPHA)
+        escurecer.fill((0, 0, 0, 150))
+        self.tela.blit(escurecer, (0, 0))
+
+        celular = pygame.Rect(330, 30, 300, 470)
+        pygame.draw.rect(self.tela, (12, 12, 18), celular.inflate(12, 12), border_radius=36)
+        pygame.draw.rect(self.tela, (70, 70, 85), celular.inflate(12, 12), 3, border_radius=36)
+
+        tela_celular = celular.inflate(-16, -16)
+        for y in range(tela_celular.top, tela_celular.bottom, 6):
+            fator = (y - tela_celular.top) / tela_celular.height
+            cor = (int(40 + 40 * fator), int(30 + 20 * fator), int(80 - 20 * fator))
+            pygame.draw.rect(self.tela, cor, (tela_celular.left, y, tela_celular.width, 6))
+        pygame.draw.rect(self.tela, (12, 12, 18), (celular.centerx - 40, tela_celular.top, 80, 14), border_radius=7)
+
+        mensagens = [
+            "SMARTPHONE DE LVN",
+            "Nova mensagem de AC:",
+            "Relaxa, vamos terminar",
+            "o projeto ainda hoje.",
+            "Estou chegando na Grad05",
+            "em poucos minutos."
+        ]
+
+        dono = self.fonte_smartphone.render(mensagens[0], False, (220, 215, 235))
+        self.tela.blit(dono, dono.get_rect(center=(celular.centerx, tela_celular.top + 34)))
+
+        relogio = self.fonte_relogio.render("23:47", False, (250, 250, 255))
+        self.tela.blit(relogio, relogio.get_rect(center=(celular.centerx, tela_celular.top + 92)))
+
+        data = self.fonte_smartphone.render("Tela de bloqueio", False, (200, 195, 220))
+        self.tela.blit(data, data.get_rect(center=(celular.centerx, tela_celular.top + 136)))
+
+        cartao = pygame.Rect(tela_celular.left + 12, tela_celular.top + 170, tela_celular.width - 24, 150)
+        fundo_cartao = pygame.Surface(cartao.size, pygame.SRCALPHA)
+        fundo_cartao.fill((245, 245, 250, 225))
+        self.tela.blit(fundo_cartao, cartao)
+
+        pygame.draw.rect(self.tela, (60, 170, 90), (cartao.left + 12, cartao.top + 12, 22, 22), border_radius=6)
+        remetente = self.fonte_smartphone.render(mensagens[1], False, (30, 30, 40))
+        self.tela.blit(remetente, (cartao.left + 42, cartao.top + 10))
+
+        y = cartao.top + 46
+        for linha in mensagens[2:]:
+            texto = self.fonte_smartphone.render(linha, False, (50, 50, 60))
+            self.tela.blit(texto, (cartao.left + 14, y))
+            y += 24
+
+        aviso_espaco = self.fonte_smartphone.render(
+            "ESPAÇO para continuar",
+            False, (200, 200, 210)
+        )
+
+        self.tela.blit(
+            aviso_espaco,
+            aviso_espaco.get_rect(center=(celular.centerx, tela_celular.bottom - 30))
+        )
 
     def executar(self):
         while self.rodando:
@@ -498,80 +610,13 @@ class Jogo:
                 # textos do jornal
                 if pygame.time.get_ticks() < self.mostrar_jornal_ate:
                 
-                    pygame.draw.rect(
-                        self.tela,
-                        (30, 30, 40),
-                        (50, 320, 860, 170),
-                        border_radius=10
-                    )
-                
-                    linha1 = self.fonte_jornal.render(
-                    "JORNAL ENCONTRADO", True, (255, 255, 255)
-                    )
-
-                    linha2 = self.fonte_jornal.render(
-                    "CRISE INSTITUCIONAL EM TODO O BRASIL", True, (255, 255, 255)
-                    )
-
-                    linha3 = self.fonte_jornal.render(
-                    "APÓS O MASSACRE DOS TRÊS PODERES", True, (255, 255, 255)
-                    )
-
-                    # Desenho das três linhas
-                    self.tela.blit(linha1, (480 - linha1.get_width() // 2, 340))
-                    self.tela.blit(linha2, (480 - linha2.get_width() // 2, 382))
-                    self.tela.blit(linha3, (480 - linha3.get_width() // 2, 424))
-
-                    aviso_espaco = self.fonte_itens.render(
-                        "Pressione ESPAÇO para continuar...",
-                        True, (180, 180, 180)
-                    )
-
-                    self.tela.blit(
-                        aviso_espaco,
-                        aviso_espaco.get_rect(center=(480, 470))
-                    )
+                    self.desenhar_jornal()
 
                 # Exibição da mensagem na tela de bloqueio do smartphone
                 if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
 
-                    pygame.draw.rect(
-                        self.tela,
-                        (25, 30, 45),
-                        (120, 160, 720, 300),
-                        border_radius=12
-                    )
+                    self.desenhar_smartphone()
 
-                    mensagens = [
-                        "SMARTPHONE DE LVN",
-                        "Nova mensagem de AC:",
-                        "Relaxa, vamos terminar o projeto ainda hoje.",
-                        "Estou chegando na Grad05",
-                        "em poucos minutos."
-                    ]
-
-                    for i in range(len(mensagens)):
-                        texto = self.fonte_smartphone.render(
-                            mensagens[i], True, (240, 240, 240)
-                        )
-
-                        x = 480 - texto.get_width() // 2
-                        y = 195 + i * 48
-
-                        self.tela.blit(texto, (x, y))
-
-                    aviso_espaco = self.fonte_itens.render(
-                        "Pressione ESPAÇO para continuar...",
-                        True, (180, 180, 180)
-                    )
-
-                    self.tela.blit(
-                        aviso_espaco,
-                        aviso_espaco.get_rect(center=(480, 438))
-                    )
-                    
-
-                
             pygame.display.flip()
 
         pygame.quit()

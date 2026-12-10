@@ -1,5 +1,13 @@
+import math
+import os
+import random
 import pygame
 from mapa import carregar_fundo
+from Telas.caixas import DOURADO, desenhar_caixa, fonte_pixel
+from Cutscenes.caixa_dialogo import (
+    PASTA_PERSONAGENS, carregar_imagem, carregar_retratos, desenhar_nome, desenhar_retrato,
+    desenhar_seta, escrever_linhas, quebrar_linhas
+)
 
 class CutsceneGrad05:
     def __init__(self):
@@ -101,6 +109,73 @@ class CutsceneGrad05:
         self.mostrando_sala = True
 
         self.fundo = carregar_fundo("grad05")
+
+        self.fonte_intro = fonte_pixel(30)
+        self.fonte = fonte_pixel(32)
+        self.fonte_nome = fonte_pixel(30)
+        self.fonte_avanco = fonte_pixel(22)
+
+        self.retratos = carregar_retratos()
+
+        self.cores_seta = {
+            "LEVI": (150, 200, 255),
+            "FLAGELO FULGURANTE": (255, 155, 115),
+            "PV": (190, 160, 255),
+            "AH": (255, 170, 200),
+            "SM": (150, 230, 170),
+            "MJ": (230, 150, 230),
+        }
+
+        pasta = os.path.join(PASTA_PERSONAGENS, "estudantes")
+        self.elenco = [
+            ("LVN", carregar_imagem(os.path.join(pasta, "lvn.png"), 2.2), (690, 338)),
+            ("AC", carregar_imagem(os.path.join(pasta, "ac.png"), 2.2), (770, 338)),
+            ("PV", carregar_imagem(os.path.join(pasta, "pv.png"), 2.2), (850, 338)),
+            ("FLAGELO FULGURANTE", carregar_imagem(
+                os.path.join(PASTA_PERSONAGENS, "flagelo", "humano", "parado", "0.png"), 1), (470, 366)),
+            ("LEVI", carregar_imagem(
+                os.path.join(PASTA_PERSONAGENS, "levi", "parado", "leste", "0.png"), 2), (150, 366)),
+            ("PROFESSOR DO CIN", carregar_imagem(os.path.join(pasta, "professor_cin.png"), 2.7), (660, 376)),
+            ("MJ", carregar_imagem(os.path.join(pasta, "mj.png"), 2.6), (735, 370)),
+            ("AH", carregar_imagem(os.path.join(pasta, "ah.png"), 2.6), (820, 370)),
+            ("SM", carregar_imagem(os.path.join(pasta, "sm.png"), 2.6), (905, 370)),
+        ]
+
+        flagelo = self.elenco[3][1]
+        if flagelo:
+            self.elenco[3] = ("FLAGELO FULGURANTE", pygame.transform.flip(flagelo, True, False), (470, 366))
+
+        self.professor = carregar_imagem(os.path.join(pasta, "professor.png"), 2.4)
+        if self.professor:
+            self.professor = pygame.transform.rotate(self.professor, 90)
+
+        self.apagados = {}
+        for nome, imagem, posicao in self.elenco:
+            if imagem:
+                apagado = imagem.copy()
+                apagado.fill((120, 115, 130), special_flags=pygame.BLEND_RGB_MULT)
+                self.apagados[nome] = apagado
+
+        self.saidas = {}
+        for i, quadro in enumerate(self.quadros):
+            if quadro.startswith("Levi é arremessado"):
+                self.saidas["LEVI"] = i
+            if quadro.startswith("O Flagelo deixou a Grad05"):
+                self.saidas["FLAGELO FULGURANTE"] = i
+
+        self.efeitos = {
+            "Um disparo": "clarao",
+            "O Flagelo ergue seu martelo": "tremor",
+            "Levi é arremessado": "tremor",
+        }
+
+        self.efeito = None
+        self.efeito_inicio = 0
+        self.ultimo_indice = None
+
+        self.camada = pygame.Surface((960, 540))
+        self.escurecer = pygame.Surface((960, 540), pygame.SRCALPHA)
+        self.escurecer.fill((6, 4, 14, 80))
 
     def processar_evento(self, evento):
         if evento.type == pygame.KEYDOWN:
@@ -569,50 +644,52 @@ class CutsceneGrad05:
                 border_radius=9
             )
 
-    def desenhar(self, tela):
+    def presente(self, nome):
+        saida = self.saidas.get(nome)
+        if saida is None or self.mostrando_sala:
+            return True
+        return self.indice < saida
+
+    def desenhar_palco(self, falando):
         if self.fundo:
-            tela.blit(self.fundo, (0, 0))
-
-            faixa = pygame.Surface((960, 44), pygame.SRCALPHA)
-            faixa.fill((10, 8, 16, 190))
-            tela.blit(faixa, (0, 488))
+            self.camada.blit(self.fundo, (0, 0))
         else:
-            self.desenhar_sala(tela)
+            self.desenhar_sala(self.camada)
 
-        # Apresentação inicial do grad05
-        if self.mostrando_sala:
-            fonte_intro = pygame.font.Font(None, 28)
-            
-            aviso = fonte_intro.render(
-              "APERTE ESPAÇO PARA INICIAR A NARRATIVA",
-               True,
-               (230, 200, 130)
-            )
-        
-            tela.blit(aviso, aviso.get_rect(center=(480, 510))
-            )
-        
-            return
+        self.camada.blit(self.escurecer, (0, 0))
 
-        # Fundo da caixa de diálogo
-        pygame.draw.rect(
-            tela,
-            (35, 35, 50),
-            (70, 280, 820, 210),
-            border_radius=12
-        )
+        agora = pygame.time.get_ticks()
+        alguem_fala = any(nome == falando for nome, imagem, posicao in self.elenco)
 
-        # Borda da caixa de diálogo
-        pygame.draw.rect(
-            tela,
-            (180, 180, 200),
-            (70, 280, 820, 210),
-            3,
-            border_radius=12
-        )
+        if self.professor and not (self.indice == len(self.quadros) - 1 and not self.mostrando_sala):
+            caido = self.professor.get_rect(midbottom=(565, 372))
+            pygame.draw.ellipse(self.camada, (10, 8, 14), caido.inflate(10, -caido.height + 14).move(0, caido.height // 2 - 4))
+            self.camada.blit(self.professor, caido)
 
-        fonte = pygame.font.Font(None, 32)
+        for nome, imagem, posicao in self.elenco:
+            if not imagem or not self.presente(nome):
+                continue
 
+            x, y = posicao
+            sombra = pygame.Rect(0, 0, imagem.get_width() + 10, 14)
+            sombra.center = (x, y - 2)
+            pygame.draw.ellipse(self.camada, (10, 8, 14), sombra)
+
+            if alguem_fala and nome != falando:
+                imagem = self.apagados[nome]
+
+            salto = 0
+            if nome == falando:
+                salto = int(abs(math.sin(agora / 220)) * 4)
+
+            corpo = imagem.get_rect(midbottom=(x, y - salto))
+            self.camada.blit(imagem, corpo)
+
+            if nome == falando:
+                desenhar_seta(self.camada, x, corpo.top - 22, self.cores_seta.get(nome, DOURADO))
+
+
+    def falante(self):
         texto_atual = self.quadros[self.indice]
     
         nome = "NARRADOR"
@@ -631,77 +708,89 @@ class CutsceneGrad05:
                 nome = personagem.upper()
                 texto_atual = texto_atual[len(personagem) + 1:].strip()
 
+        return nome, texto_atual
+
+    def desenhar(self, tela):
+        agora = pygame.time.get_ticks()
+
+        if self.ultimo_indice != self.indice and not self.mostrando_sala:
+            self.ultimo_indice = self.indice
+            self.efeito = None
+            for inicio, efeito in self.efeitos.items():
+                if self.quadros[self.indice].startswith(inicio):
+                    self.efeito = efeito
+                    self.efeito_inicio = agora
+
+        nome, texto_atual = self.falante()
+        self.desenhar_palco(None if self.mostrando_sala else nome)
+
+        dx, dy = 0, 0
+        passado = agora - self.efeito_inicio
+        if self.efeito == "tremor" and passado < 450:
+            forca = int(10 * (1 - passado / 450))
+            dx = random.randint(-forca, forca)
+            dy = random.randint(-forca, forca)
+
+        tela.fill((0, 0, 0))
+        tela.blit(self.camada, (dx, dy))
+
+        if self.efeito == "clarao" and passado < 400:
+            clarao = pygame.Surface((960, 540), pygame.SRCALPHA)
+            clarao.fill((255, 250, 235, int(230 * (1 - passado / 400))))
+            tela.blit(clarao, (0, 0))
+
+        # Apresentação inicial do grad05
+        if self.mostrando_sala:
+            placa = desenhar_caixa(tela, (180, 396, 600, 108))
+            titulo = self.fonte_nome.render("GRAD 05  -  CIn / UFPE", False, DOURADO)
+            tela.blit(titulo, titulo.get_rect(center=(placa.centerx, placa.top + 36)))
+
+            if (agora // 500) % 2 == 0:
+                aviso = self.fonte_intro.render(
+                    "APERTE ESPAÇO PARA INICIAR A NARRATIVA", False, (235, 225, 205)
+                )
+                tela.blit(aviso, aviso.get_rect(center=(placa.centerx, placa.top + 72)))
+
+            return
+
         cores_nomes = {
             "NARRADOR":(200, 200, 210),
             "LEVI":(150, 200, 255),
             "FLAGELO FULGURANTE":(255, 155, 115),
             "PV":(190, 160, 255),
             "AH":(255, 170, 200),
-            "SM":(150, 230, 170)
+            "SM":(150, 230, 170),
+            "MJ":(230, 150, 230)
         }
 
         cor_nome = cores_nomes.get(nome, (230, 200, 130))
-
-        fonte_nome = pygame.font.Font(None, 30)
-
-        if nome != "NARRADOR":
-            texto_nome = fonte_nome.render(
-             nome,
-             True,
-             cor_nome
-           )
-           
-            tela.blit(texto_nome, (100, 295))
+        retrato = self.retratos.get(nome)
 
         if nome == "NARRADOR":
-            cor_texto = (200, 200, 210)
+            caixa = desenhar_caixa(tela, (24, 384, 912, 144), (150, 140, 190))
+            x_texto = caixa.x + 30
+            cor_texto = (205, 200, 225)
         else:
-            cor_texto = (255, 225, 175)
+            x = 24
+            if retrato:
+                desenhar_retrato(tela, (24, 384, 144, 144), retrato, cor_nome)
+                x = 176
+            caixa = desenhar_caixa(tela, (x, 384, 936 - x, 144), cor_nome)
+            desenhar_nome(tela, caixa.x + 18, caixa.y - 24, nome, cor_nome, self.fonte_nome)
+            x_texto = caixa.x + 28
+            cor_texto = (250, 240, 220)
 
-        palavras = texto_atual.split()
-
-        linhas = []
-        linha = ""
-
-        largura_maxima = tela.get_width()- 200
-
-        for palavra in palavras:
-            teste = linha + " " + palavra
-
-            if fonte.size(teste)[0] <= largura_maxima:
-                linha = teste
-            else:
-                linhas.append(linha)
-                linha = palavra
-
-        if linha:
-            linhas.append(linha)
-
-        for i in range(len(linhas)):
-            texto = fonte.render(
-                linhas[i],
-                True,
-                cor_texto
-           )
-
-            tela.blit(texto, (100, 330 + i * 32))
-
-        fonte_avanco = pygame.font.Font(None, 24)
+        linhas = quebrar_linhas(texto_atual, self.fonte, caixa.right - x_texto - 34)
+        escrever_linhas(tela, linhas, x_texto, caixa.y + 22, self.fonte, cor_texto, 28)
+        desenhar_seta(tela, caixa.right - 30, caixa.bottom - 30, cor_nome)
 
         # Avanço da cutscene
-        texto_avanco = fonte_avanco.render(
-            "APERTE A TECLA ESPAÇO PARA PROSSEGUIR",
-            True,
-            (170, 170, 185)
-        )
-
-        tela.blit(
-            texto_avanco,
-            texto_avanco.get_rect(
-                right=tela.get_width() - 90,
-                top=505
-            )
-        )
+        texto_avanco = self.fonte_avanco.render("APERTE A TECLA ESPAÇO PARA PROSSEGUIR", False, (200, 195, 215))
+        fundo_avanco = texto_avanco.get_rect(topright=(944, 12)).inflate(16, 6)
+        faixa = pygame.Surface(fundo_avanco.size, pygame.SRCALPHA)
+        faixa.fill((8, 6, 16, 170))
+        tela.blit(faixa, fundo_avanco)
+        tela.blit(texto_avanco, texto_avanco.get_rect(center=fundo_avanco.center))
 
 if __name__ == "__main__":
     pygame.init()
