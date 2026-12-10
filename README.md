@@ -26,8 +26,11 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 - Transições entre ambientes interligados.
 - Sistema de coleta e interação com objetos.
 - Cutscenes e diálogos relacionados à narrativa.
-- Telas de início, tutorial, vitória e derrota.
-- Sistema de áudio com 15 efeitos sonoros, incluindo coleta de objetos, movimentação, combate, navegação no menu, vitória e derrota.
+- Telas de início, introdução, tutorial, pausa, vitória, derrota e créditos.
+- Sistema de áudio com 15 efeitos sonoros, incluindo coleta de objetos, movimentação, combate, navegação no menu, vitória e derrota, além de músicas de fundo para a exploração e para o combate.
+- Visual em pixel art nos cenários, personagens, caixas de diálogo e interfaces.
+- Seletor de dificuldade (Fácil, Normal e Difícil) no menu inicial.
+- Checkpoint no combate final, estatísticas da partida e recorde de tempo.
 
 ### Controles do jogo
 
@@ -37,14 +40,30 @@ O jogador controla Levi em um ambiente 2D, podendo explorar diferentes cenários
 | E | Interagir com o smartphone. |
 | Espaço | Fechar mensagens dos coletáveis e avançar os diálogos. |
 | J | Executar o ataque Sign. |
-| K | Utilizar a defesa FTLL, mantendo a tecla pressionada. |
+| K ou Q | Utilizar a defesa FTLL, mantendo a tecla pressionada. |
 | L | Ativar Barricades quando disponível. |
 | Espaço (repetidamente) | Executar a sequência de golpes do Barricades. |
 | Enter | Confirmar opções no menu e avançar etapas do tutorial. |
+| A/D ou setas laterais | Escolher a dificuldade no menu inicial. |
+| Tab | Pular a introdução. |
+| Esc | Pausar o jogo durante a exploração e o combate. |
+| C | Recomeçar a luta na tela de derrota ou abrir os créditos na tela de vitória. |
 | R | Reiniciar a partida nas telas de vitória e derrota. |
+| M | Ligar ou desligar o som. |
+| F11 | Alternar entre janela e tela cheia. |
+| F12 | Salvar uma captura de tela na pasta capturas/. |
 | F3 | Ativar ou desativar a exibição de FPS no título da janela. |
 
-O sistema de movimentação permite caminhar e correr em oito direções. A corrida é ativada automaticamente após um segundo de movimentação contínua ou ao pressionar duas vezes uma tecla de movimento em um intervalo de até 0,3 segundo.
+O sistema de movimentação permite caminhar e correr em oito direções. A corrida é ativada automaticamente após um segundo de movimentação contínua ou ao pressionar duas vezes uma tecla de movimento em um intervalo de até 0,3 segundo. Durante a corrida, Levi levanta uma pequena poeira atrás dos pés.
+
+### Fluxo da partida
+
+1. **Menu inicial:** o jogador escolhe a dificuldade e inicia a partida.
+2. **Introdução:** uma sequência narrativa apresenta Recife, o Flagelo e o CIn, com o texto surgindo letra por letra.
+3. **Exploração do CIn:** Levi coleta os três objetos e avança pelos ambientes.
+4. **Grad05:** cutscene com diálogos e o encontro com o Flagelo.
+5. **Marco Zero:** combate final em duas fases.
+6. **Vitória ou derrota:** exibição das estatísticas, do recorde e dos créditos, ou a opção de recomeçar a luta.
 
 ## Objetos coletáveis
 
@@ -62,6 +81,8 @@ A interface do jogo apresenta um contador geral dos itens coletados e contadores
 
 O crachá e o jornal são coletados automaticamente por meio da colisão do personagem com os objetos, enquanto o smartphone exige a interação pela tecla E. A coleta dos três itens é obrigatória para liberar o acesso à Grad05 e prosseguir para a etapa final da narrativa.
 
+Os objetos flutuam e brilham no chão para chamar a atenção do jogador. Ao serem coletados, o jornal e o smartphone exibem seu conteúdo em pixel art: a capa da Gazeta Noturna e a tela de bloqueio do celular de LVN.
+
 ## Cenários
 
 Os ambientes foram desenvolvidos com base em locais reais, adaptados às necessidades do jogo e às limitações de uma representação bidimensional.
@@ -78,6 +99,13 @@ Atualmente, a exploração do Centro de Informática é dividida nos seguintes a
 
 O Hall funciona como ponto de conexão entre diferentes partes do edifício. A presença de obstáculos em determinadas passagens faz com que o jogador explore caminhos alternativos.
 
+Para facilitar a orientação, a exploração conta com:
+
+- **Penumbra:** no exterior e na entrada do CIn, a noite escurece a tela e apenas a área em volta de Levi fica iluminada.
+- **Nome da sala:** ao entrar em um ambiente, o nome aparece no topo da tela, com uma transição suave entre as salas.
+- **Setas de saída:** indicam as passagens disponíveis, em dourado quando liberadas e em vermelho quando bloqueadas.
+- **Minimapa:** mostra as salas já visitadas e a posição atual de Levi.
+
 Além dos ambientes do CIn, o jogo conta com uma representação noturna do Marco Zero do Recife, integrada à progressão da história e destinada ao combate final entre Levi e o Flagelo Fulgurante, encerrando o segmento narrativo adaptado.
 
 ## Sistema de combate
@@ -88,7 +116,11 @@ O combate final ocorre no Marco Zero do Recife, onde Levi enfrenta o Flagelo Ful
 
 - **Sign (J):** ataque principal de Levi, causando 8 pontos de dano na primeira fase e 12 na segunda.
 
-- **FTLL (K):** habilidade defensiva utilizada ao manter a tecla pressionada. Possui duas cargas na primeira fase e uma na segunda.
+- **FTLL (K ou Q):** habilidade defensiva utilizada ao manter a tecla pressionada. Possui duas cargas na primeira fase e uma na segunda.
+
+- **Defesa perfeita e contra-ataque:** ao iniciar a defesa até 0,25 segundo antes do golpe, o Flagelo fica atordoado por 1 segundo. Nesse intervalo, o próximo Sign causa o dobro de dano.
+
+- **Aviso do martelo:** antes de cada golpe, um círculo vermelho do tamanho do alcance do martelo aparece em volta do Flagelo e se preenche até o momento do impacto.
 
 - **Barricades (L):** habilidade especial disponível exclusivamente na segunda fase, quando Levi possui entre 1 e 10 pontos de vida e o Flagelo entre 1 e 25 pontos de vida.
 
@@ -100,21 +132,63 @@ Na segunda fase, o Flagelo recupera sua vida e apresenta ataques mais rápidos e
 
 Após ativar Barricades, o jogador deve pressionar a tecla Espaço oito vezes em até três segundos. Caso consiga, derrotará o Flagelo. Caso contrário, Levi será derrotado.
 
+### Dificuldade
+
+A dificuldade escolhida no menu altera o dano e a velocidade do Flagelo e a exigência do Barricades. O modo Normal mantém os valores originais do combate.
+
+| Dificuldade | Dano do Flagelo (fase humana / vampírica) | Barricades |
+| :--- | :--- | :--- |
+| Fácil | 10 / 14 | 6 toques em 4 segundos |
+| Normal | 15 / 19 | 8 toques em 3 segundos |
+| Difícil | 20 / 24 | 10 toques em 2,5 segundos |
+
+### Checkpoint, estatísticas e recorde
+
+Caso Levi seja derrotado no Marco Zero, a tecla C recomeça a luta sem repetir a exploração. A tela de derrota também exibe uma dica aleatória sobre o combate.
+
+Ao vencer, o jogador visualiza o tempo da partida, os itens coletados, os golpes acertados, o dano sofrido, os bloqueios realizados e o melhor tempo registrado, salvo no arquivo recorde.json.
+
 ## Capturas de tela
 
 ### Menu inicial e tutorial
 
+<p align="center">
+  <img src="docs/imagens/menu.png" width="49%" alt="Menu inicial">
+  <img src="docs/imagens/introducao.png" width="49%" alt="Introdução">
+  <img src="docs/imagens/tutorial.png" width="49%" alt="Tutorial">
+  <img src="docs/imagens/pausa.png" width="49%" alt="Tela de pausa">
+</p>
 
 ### Ambientes do CIn
 
-
+<p align="center">
+  <img src="docs/imagens/exterior_cin.png" width="49%" alt="Exterior do CIn com penumbra">
+  <img src="docs/imagens/hall_cin.png" width="49%" alt="Hall do CIn">
+  <img src="docs/imagens/jardim_interno.png" width="49%" alt="Jardim interno">
+  <img src="docs/imagens/smartphone.png" width="49%" alt="Smartphone de LVN">
+</p>
 
 ### Personagens e cutscenes
 
-
+<p align="center">
+  <img src="docs/imagens/grad05.png" width="80%" alt="Cutscene da Grad05">
+</p>
 
 ### Marco Zero
 
+<p align="center">
+  <img src="docs/imagens/marco_zero_aviso.png" width="49%" alt="Aviso do martelo">
+  <img src="docs/imagens/marco_zero_contra_ataque.png" width="49%" alt="Defesa perfeita e contra-ataque">
+  <img src="docs/imagens/marco_zero_fase_vampirica.png" width="49%" alt="Fase vampírica do Flagelo">
+  <img src="docs/imagens/game_over.png" width="49%" alt="Tela de derrota">
+</p>
+
+### Vitória e créditos
+
+<p align="center">
+  <img src="docs/imagens/vitoria.png" width="49%" alt="Tela de vitória com estatísticas">
+  <img src="docs/imagens/creditos.png" width="49%" alt="Créditos">
+</p>
 
 ## Arquitetura e organização do projeto
 
@@ -126,17 +200,31 @@ Night_Watchers-prototype/
 │   └── workflows/
 │       └── tests.yml
 ├── assets/
+│   ├── fontes/
+│   ├── imagens/
+│   └── sons/
+├── docs/
+│   └── imagens/
+├── ferramentas/
 ├── personagens/
 │   └── jogador.py
 ├── Cutscenes/
 │   ├── Cut_scene_grad05.py
-│   └── Cut_scene_mz.py
+│   ├── Cut_scene_mz.py
+│   ├── caixa_dialogo.py
+│   └── maquina_escrever.py
 ├── Telas/
+│   ├── caixas.py
+│   ├── cenario_noturno.py
 │   ├── game_over.py
+│   ├── tela_creditos.py
+│   ├── tela_introducao.py
+│   ├── tela_pausa.py
 │   ├── tela_start.py
 │   ├── tela_tutorial.py
 │   └── tela_vitoria.py
 ├── Testes/
+├── efeitos_combate.py
 ├── main.py
 ├── mapa.py
 ├── Marco_Zero.py
@@ -156,13 +244,19 @@ Night_Watchers-prototype/
 
 - **Marco_Zero.py:** responsável pelo cenário do Marco Zero, integrado à progressão do jogo, e pelas mecânicas do combate final contra o Flagelo Fulgurante.
 
-- **Cutscenes/:** diretório destinado às sequências narrativas da Grad05 e do Marco Zero.
+- **Cutscenes/:** diretório destinado às sequências narrativas da Grad05 e do Marco Zero, incluindo as caixas de diálogo em pixel art (caixa_dialogo.py) e o efeito de texto letra por letra (maquina_escrever.py).
 
-- **Telas/:** diretório que reúne as interfaces de início, tutorial, vitória e derrota.
+- **Telas/:** diretório que reúne as interfaces de início, introdução, tutorial, pausa, vitória, derrota e créditos, além dos componentes visuais compartilhados (caixas.py e cenario_noturno.py).
 
-- **sons.py:** responsável pelo carregamento, gerenciamento, controle de volume e reprodução dos efeitos sonoros do jogo.
+- **efeitos_combate.py:** responsável pela espada de Levi, pelo rastro dos golpes e pela defesa no combate.
 
-- **assets/:** diretório destinado ao armazenamento dos recursos gráficos e audiovisuais utilizados no projeto.
+- **sons.py:** responsável pelo carregamento, gerenciamento, controle de volume e reprodução dos efeitos sonoros e das músicas de fundo, além da opção de silenciar o jogo.
+
+- **assets/:** diretório destinado ao armazenamento dos recursos gráficos, fontes e sons utilizados no projeto.
+
+- **ferramentas/:** scripts auxiliares utilizados para gerar cenários, efeitos visuais, retratos dos personagens e sprites da fase vampírica do Flagelo.
+
+- **docs/imagens/:** capturas de tela utilizadas neste README.
 
 - **Testes/:** diretório que reúne os testes automatizados das funcionalidades do jogo.
 
@@ -310,6 +404,10 @@ Outro desafio foi a integração das sprites direcionais com a movimentação do
 
 As diferenças entre as dimensões das imagens e das áreas de colisão exigiram ajustes para manter a representação visual do personagem alinhada ao seu comportamento dentro dos cenários.
 
+### Identidade visual em pixel art
+
+A adoção de um estilo único em pixel art exigiu a padronização de cenários, personagens, fontes e interfaces. Os elementos visuais precisaram ser integrados sem alterar a lógica já desenvolvida pela equipe, mantendo os testes automatizados funcionando e respeitando os pixels verificados nas telas.
+
 ### Utilização do GitHub
 
 A utilização do GitHub também apresentou dificuldades durante o desenvolvimento, principalmente na integração de funcionalidades produzidas em branches diferentes.
@@ -342,7 +440,7 @@ Para auxiliar nesse processo, foram implementados testes automatizados com unitt
 | :--- | :--- |
 | **José Salathiel (jsma)** | Idealização do projeto, desenvolvimento da narrativa, estrutura principal do código, construção dos cenários, colisões, transições, coletáveis e resolução de problemas durante a integração. |
 | **João Marcelo (jmfs3)** | Desenvolvimento do código, correção de erros, implementação da tela de derrota, auxílio na documentação e preparação da apresentação. |
-| **Francisco Gabriel (fgbg)** | Criação e integração das sprites, movimentação direcional, recursos gráficos, fontes, ajustes nas interfaces e organização dos arquivos de imagem. |
+| **Francisco Gabriel (fgbg)** | Criação e integração das sprites, movimentação direcional, recursos gráficos em pixel art (cenários, telas, caixas de diálogo e fase vampírica do Flagelo), fontes, ajustes nas interfaces, organização dos arquivos de imagem e recursos extras (pausa, checkpoint, minimapa, estatísticas, créditos, dificuldade, músicas e efeitos de combate). |
 | **João Moinhos (jamm)** | Desenvolvimento do código, criação e integração do menu inicial, tutorial, tela de derrota, produção de sprites e correção de falhas. |
 | **Rafael Ferreira (rfmm)** | Desenvolvimento do código, implementação dos recursos sonoros, criação da interface de vitória, integração da tela de conclusão, documentação e preparação da apresentação. |
 
