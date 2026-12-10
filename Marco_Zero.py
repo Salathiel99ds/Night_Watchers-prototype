@@ -6,8 +6,20 @@ import os
 from personagens.jogador import Jogador
 from Cutscenes.Cut_scene_mz import CutSceneMarcoZero
 
+DIFICULDADES = {
+    "Fácil": {"dano": -5, "velocidade": -15, "toques": 6, "tempo_barricades": 4},
+    "Normal": {"dano": 0, "velocidade": 0, "toques": 8, "tempo_barricades": 3},
+    "Difícil": {"dano": 5, "velocidade": 20, "toques": 10, "tempo_barricades": 2.5},
+}
+
 class MarcoZero(EfeitosCombate):
-    def __init__(self, tela, sons):
+    def __init__(self, tela, sons, dificuldade="Normal"):
+        ajustes = DIFICULDADES.get(dificuldade, DIFICULDADES["Normal"])
+        self.dificuldade = dificuldade
+        self.ajuste_dano = ajustes["dano"]
+        self.ajuste_velocidade = ajustes["velocidade"]
+        self.tempo_limite_barricades = ajustes["tempo_barricades"]
+
         self.tela = tela
         self.sons = sons
         self.fonte = pygame.font.Font(None, 48)
@@ -156,9 +168,9 @@ class MarcoZero(EfeitosCombate):
 
 
         self.posicao_flagelo = pygame.Vector2(730, 350)
-        self.velocidade_flagelo = 110
+        self.velocidade_flagelo = 110 + self.ajuste_velocidade
         self.alcance_flagelo = 60
-        self.dano_flagelo = 15
+        self.dano_flagelo = 15 + self.ajuste_dano
 
         self.recarga_flagelo = 0
         self.preparando_ataque = False
@@ -201,7 +213,7 @@ class MarcoZero(EfeitosCombate):
         self.barricades_usado = False
         self.tempo_barricades = 0
         self.toques_barricades = 0
-        self.toques_necessarios = 8
+        self.toques_necessarios = ajustes["toques"]
 
         # Encerramento fisíco do Flagelo
         self.encerramento_iniciado = False
@@ -360,9 +372,9 @@ class MarcoZero(EfeitosCombate):
         if self.fase_flagelo == 1:
             self.fase_flagelo = 2
             self.vida_flagelo = 100
-            self.dano_flagelo = 19
+            self.dano_flagelo = 19 + self.ajuste_dano
             self.dano_sign = 12
-            self.velocidade_flagelo = 150
+            self.velocidade_flagelo = 150 + self.ajuste_velocidade
             self.cargas_ftll = 1
             self.defendendo = False
 
@@ -382,7 +394,7 @@ class MarcoZero(EfeitosCombate):
     def ativar_barricades(self):
         if self.pode_usar_barricades():
          self.barricades_ativo = True
-         self.tempo_barricades = 3
+         self.tempo_barricades = self.tempo_limite_barricades
          self.toques_barricades = 0
          self.sons.tocar("barricades")
 

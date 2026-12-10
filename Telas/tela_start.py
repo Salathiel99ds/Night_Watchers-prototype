@@ -13,6 +13,10 @@ class TelaStart:
         self.opcoes = ["Jogar", "Tutorial", "Sair"]
         self.selecionada = 0
 
+        self.fonte_dificuldade = carregar_fonte("Cinzel.ttf", 18)
+        self.dificuldades = ["Fácil", "Normal", "Difícil"]
+        self.indice_dificuldade = 1
+
         self.botoes = []
         for i in range(len(self.opcoes)):
             self.botoes.append(pygame.Rect(340, 268 + i * 54, 280, 46))
@@ -88,6 +92,9 @@ class TelaStart:
 
         return painel
 
+    def dificuldade(self):
+        return self.dificuldades[self.indice_dificuldade]
+
     def pular_abertura(self):
         self.inicio = pygame.time.get_ticks() - 10000
 
@@ -101,6 +108,12 @@ class TelaStart:
 
             elif evento.key in (pygame.K_DOWN, pygame.K_s):
                 self.selecionada = (self.selecionada + 1) % len(self.opcoes)
+
+            elif evento.key in (pygame.K_LEFT, pygame.K_a):
+                self.indice_dificuldade = (self.indice_dificuldade - 1) % len(self.dificuldades)
+
+            elif evento.key in (pygame.K_RIGHT, pygame.K_d):
+                self.indice_dificuldade = (self.indice_dificuldade + 1) % len(self.dificuldades)
 
             elif evento.key == pygame.K_RETURN:
                 return self.opcoes[self.selecionada].lower()
@@ -162,12 +175,25 @@ class TelaStart:
 
             tela.blit(texto, texto.get_rect(center=centro))
 
+        cores_dificuldade = {"Fácil": (130, 220, 150), "Normal": (245, 205, 110), "Difícil": (240, 95, 95)}
+        cor_dificuldade = cores_dificuldade[self.dificuldade()]
+        texto_dificuldade = self.fonte_dificuldade.render(
+            "DIFICULDADE: " + self.dificuldade().upper(), True, cor_dificuldade
+        )
+        posicao = texto_dificuldade.get_rect(center=(largura // 2, 448))
+        tela.blit(texto_dificuldade, posicao)
+        for lado in (-1, 1):
+            x = posicao.centerx + lado * (posicao.width // 2 + 18)
+            pygame.draw.polygon(tela, cor_dificuldade, [
+                (x + lado * 6, posicao.centery), (x - lado * 4, posicao.centery - 7), (x - lado * 4, posicao.centery + 7)
+            ])
+
         faixa = pygame.Surface((largura, 34), pygame.SRCALPHA)
         faixa.fill((6, 5, 10, 170))
         tela.blit(faixa, (0, altura - 34))
 
         ajuda = self.fonte_rodape.render(
-            "W/S: escolher    ENTER: confirmar", True, (190, 185, 200)
+            "W/S: escolher    ENTER: confirmar    A/D: dificuldade", True, (190, 185, 200)
         )
         tela.blit(ajuda, (16, altura - 28))
 

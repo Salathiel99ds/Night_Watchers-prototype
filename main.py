@@ -153,7 +153,7 @@ class Jogo:
         self.cutscene_grad05 = CutsceneGrad05()
         self.cutscene_grad05_iniciada = False
 
-        self.marco_zero = MarcoZero(self.tela, self.sons)
+        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
 
         self.estado = "inicio"
         self.inicio_partida = pygame.time.get_ticks()
@@ -164,7 +164,7 @@ class Jogo:
 
     def recomecar_batalha(self):
         self.sons.parar("derrota")
-        self.marco_zero = MarcoZero(self.tela, self.sons)
+        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
         self.marco_zero.cutscene.ativa = False
         self.tela_morte.pode_continuar = False
         self.estado = "marco_zero"
@@ -436,16 +436,19 @@ class Jogo:
 
                 elif self.estado == "menu":
                     selecao_anterior = self.tela_start.selecionada
+                    dificuldade_anterior = self.tela_start.indice_dificuldade
 
                     acao = self.tela_start.processar_evento(evento)
 
-                    if self.tela_start.selecionada != selecao_anterior:
+                    if (self.tela_start.selecionada != selecao_anterior
+                            or self.tela_start.indice_dificuldade != dificuldade_anterior):
                         self.sons.tocar("menu_navegar")
 
                     if acao in ("jogar", "tutorial", "sair"):
                         self.sons.tocar("menu_confirmar")
 
                     if acao == "jogar":
+                        self.marco_zero = MarcoZero(self.tela, self.sons, self.tela_start.dificuldade())
                         self.tela_introducao.reiniciar()
                         self.estado = "introducao"
                     elif acao == "tutorial":
