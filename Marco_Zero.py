@@ -210,6 +210,12 @@ class MarcoZero(EfeitosCombate):
         self.levi_piscando_ate = 0
         self.flagelo_atingido_ate = 0
 
+        self.tempo_defendendo = 0
+        self.atordoado_ate = 0
+        self.contra_ataque_ate = 0
+        self.defesa_perfeita_ate = 0
+        self.texto_contra_ataque_ate = 0
+
         # Barricades
         self.barricades_ativo = False
         self.barricades_usado = False
@@ -249,9 +255,10 @@ class MarcoZero(EfeitosCombate):
         teclas = pygame.key.get_pressed()
         self.recarga_sign = max(self.recarga_sign - dt, 0)
         self.defendendo = (
-            teclas[pygame.K_k]
+            (teclas[pygame.K_k] or teclas[pygame.K_q])
             and self.cargas_ftll > 0
         )
+        self.tempo_defendendo = self.tempo_defendendo + dt if self.defendendo else 0
 
         if self.defendendo:
             self.jogador.velocidade = 120
@@ -310,6 +317,10 @@ class MarcoZero(EfeitosCombate):
 
         self.recarga_flagelo = max(self.recarga_flagelo - dt, 0)
 
+        if pygame.time.get_ticks() < self.atordoado_ate:
+            self.preparando_ataque = False
+            return
+
         if self.preparando_ataque:
             self.tempo_preparacao -= dt
 
@@ -335,6 +346,12 @@ class MarcoZero(EfeitosCombate):
                         self.bloqueios += 1
                         self.bloqueio_ate = pygame.time.get_ticks() + 150
                         self.sons.tocar("defesa")
+
+                        if self.tempo_defendendo <= 0.25:
+                            agora = pygame.time.get_ticks()
+                            self.atordoado_ate = agora + 1000
+                            self.contra_ataque_ate = agora + 1200
+                            self.defesa_perfeita_ate = agora + 700
 
                         if self.cargas_ftll == 0:
                             self.defendendo = False
@@ -438,9 +455,16 @@ class MarcoZero(EfeitosCombate):
 
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
             self.golpes_acertados += 1
+
+            dano = self.dano_sign
+            if pygame.time.get_ticks() < self.contra_ataque_ate:
+                dano = self.dano_sign * 2
+                self.contra_ataque_ate = 0
+                self.texto_contra_ataque_ate = pygame.time.get_ticks() + 700
+
             if self.fase_flagelo == 1:
                 self.vida_flagelo = max(
-                    self.vida_flagelo - self.dano_sign, 0
+                    self.vida_flagelo - dano, 0
                 )
 
                 if self.vida_flagelo == 0:
@@ -448,7 +472,7 @@ class MarcoZero(EfeitosCombate):
 
             else:
                 self.vida_flagelo = max(
-                  self.vida_flagelo - self.dano_sign, 1
+                  self.vida_flagelo - dano, 1
                 )
 
             self.flagelo_atingido_ate = pygame.time.get_ticks() + 150
@@ -986,6 +1010,36 @@ class MarcoZero(EfeitosCombate):
 
         self.tela.blit(titulo, posicao)
 
+    def desenhar_texto_combate(self, texto, centro, cor):
+        sombra = self.fonte_painel.render(texto, False, (8, 6, 14))
+        imagem = self.fonte_painel.render(texto, False, cor)
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+            self.tela.blit(sombra, sombra.get_rect(center=(centro[0] + dx, centro[1] + dy)))
+        self.tela.blit(imagem, imagem.get_rect(center=centro))
+
+    def desenhar_contra_ataque(self, posicao_sprite):
+        agora = pygame.time.get_ticks()
+
+        if agora < self.atordoado_ate:
+            for k in range(3):
+                angulo = agora / 180 + k * 2.1
+                x = posicao_sprite.centerx + math.cos(angulo) * 20
+                y = posicao_sprite.top - 6 + math.sin(angulo) * 6
+                cor = (255, 230, 120) if k % 2 == 0 else (255, 255, 255)
+                pygame.draw.rect(self.tela, cor, (round(x) - 1, round(y) - 4, 3, 9))
+                pygame.draw.rect(self.tela, cor, (round(x) - 4, round(y) - 1, 9, 3))
+
+        if agora < self.defesa_perfeita_ate:
+            subida = (self.defesa_perfeita_ate - agora) / 700
+            centro = self.centro_jogador()
+            raio = int(22 + 30 * (1 - subida))
+            pygame.draw.circle(self.tela, (140, 210, 255), (round(centro.x), round(centro.y)), raio, 3)
+            self.desenhar_texto_combate("DEFESA PERFEITA!", (round(centro.x), round(centro.y) - 52 - int(14 * (1 - subida))), (140, 210, 255))
+
+        if agora < self.texto_contra_ataque_ate:
+            subida = (self.texto_contra_ataque_ate - agora) / 700
+            self.desenhar_texto_combate("CONTRA-ATAQUE!", (posicao_sprite.centerx, posicao_sprite.top - 26 - int(14 * (1 - subida))), (255, 200, 80))
+
     def desenhar_aviso_martelo(self):
         duracao = 0.6 if self.fase_flagelo == 1 else 0.4
         progresso = 1 - max(self.tempo_preparacao, 0) / duracao
@@ -1182,6 +1236,8 @@ class MarcoZero(EfeitosCombate):
 
         if self.cenario_frente:
             self.tela.blit(self.cenario_frente, (0, 0))
+
+        self.desenhar_contra_ataque(posicao_sprite)
 
         # Contador de FTLL
         limite_ftll = 2 if self.fase_flagelo == 1 else 1
