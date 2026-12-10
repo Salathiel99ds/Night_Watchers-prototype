@@ -6,6 +6,7 @@ from Telas.tela_vitoria import TelaVitoria
 from Telas.tela_tutorial import TelaTutorial
 from Telas.tela_start import TelaStart
 from Telas.tela_introducao import TelaIntroducao
+from Telas.tela_pausa import TelaPausa
 from personagens.jogador import Jogador 
 from mapa import Mapa
 from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
@@ -56,6 +57,8 @@ class Jogo:
         self.tela_tutorial = TelaTutorial()
         self.tela_start = TelaStart()
         self.tela_introducao = TelaIntroducao()
+        self.tela_pausa = TelaPausa()
+        self.estado_antes_pausa = None
 
         # Cutscenes
         self.cutscene_grad05 = CutsceneGrad05()
@@ -348,6 +351,23 @@ class Jogo:
                     elif acao == "sair":
                         self.rodando = False
 
+                elif (evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE
+                      and self.estado in ("inicio", "marco_zero")):
+                    self.tela_pausa.abrir(self.tela)
+                    self.estado_antes_pausa = self.estado
+                    self.estado = "pausa"
+
+                elif self.estado == "pausa":
+                    acao = self.tela_pausa.processar_evento(evento)
+
+                    if acao == "continuar":
+                        self.estado = self.estado_antes_pausa
+                    elif acao == "menu":
+                        self.reiniciar_partida()
+                        self.estado = "menu"
+                    elif acao == "sair":
+                        self.rodando = False
+
                 elif self.estado == "marco_zero":
                     self.marco_zero.processar_evento(evento)
 
@@ -387,9 +407,6 @@ class Jogo:
                     elif evento.key == pygame.K_g:
                         self.estado = "game_over"
 
-                    elif evento.key == pygame.K_ESCAPE:
-                        self.rodando = False
-
                     elif evento.key == pygame.K_e:
                         if self.mapa.nome == "jardim_interno" and not self.smartphone_lido:
 
@@ -416,6 +433,9 @@ class Jogo:
             elif self.estado == "tutorial":
                 self.tela_tutorial.atualizar(pygame.key.get_pressed(), dt)
                 self.tela_tutorial.desenhar(self.tela)
+
+            elif self.estado == "pausa":
+                self.tela_pausa.desenhar(self.tela)
 
             elif self.estado == "game_over":
                 self.tela_morte.desenhar(self.tela)
