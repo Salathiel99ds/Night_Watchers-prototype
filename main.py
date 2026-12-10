@@ -49,6 +49,12 @@ class Jogo:
         # Funcionamento da Catraca do CIn
         self.catraca_bloqueada = False
 
+        self.escuridao = pygame.Surface((1920, 1080), pygame.SRCALPHA)
+        self.escuridao.fill((5, 8, 20, 175))
+        for raio in range(150, 0, -3):
+            alfa = int(175 * (raio / 150) ** 1.6)
+            pygame.draw.circle(self.escuridao, (5, 8, 20, alfa), (960, 540), raio)
+
         # coleta do crachá
         self.tem_cracha = False
         self.cracha = pygame.Rect(520, 300, 24, 16)
@@ -532,6 +538,10 @@ class Jogo:
                 # Renderização do Levi in-game
                 self.jogador.desenhar(self.tela)
                 self.mapa.desenhar_frente(self.tela)
+
+                if self.mapa.nome in ("exterior_cin", "entrada_cin"):
+                    centro_levi = (round(self.jogador.posicao.x) + 16, round(self.jogador.posicao.y) + 8)
+                    self.tela.blit(self.escuridao, (centro_levi[0] - 960, centro_levi[1] - 540))
 
                 # contador de itens coletados
                 deslocamento_hud = 0
