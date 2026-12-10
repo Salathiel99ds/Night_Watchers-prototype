@@ -168,6 +168,10 @@ class MarcoZero(EfeitosCombate):
         self.vida_flagelo = 100
         self.vida_levi = 100
 
+        self.golpes_acertados = 0
+        self.dano_recebido = 0
+        self.bloqueios = 0
+
         self.cenario = None
         self.cenario_frente = None
         self.levi_atigindo_ate = 0
@@ -306,12 +310,14 @@ class MarcoZero(EfeitosCombate):
 
                 if distancia <= self.alcance_flagelo:
                     if not self.defendendo or self.cargas_ftll <= 0:
+                        self.dano_recebido += min(self.dano_flagelo, self.vida_levi)
                         self.vida_levi = max(self.vida_levi - self.dano_flagelo, 0)
                         self.levi_atigindo_ate = pygame.time.get_ticks() + 200
                         
                         self.sons.tocar("impacto_flagelo")
                     else:
                         self.cargas_ftll -= 1
+                        self.bloqueios += 1
                         self.bloqueio_ate = pygame.time.get_ticks() + 150
                         self.sons.tocar("defesa")
 
@@ -416,6 +422,7 @@ class MarcoZero(EfeitosCombate):
         self.sons.tocar("ataque_levi")
 
         if self.centro_jogador().distance_to(self.centro_inimigo()) <= 70:
+            self.golpes_acertados += 1
             if self.fase_flagelo == 1:
                 self.vida_flagelo = max(
                     self.vida_flagelo - self.dano_sign, 0

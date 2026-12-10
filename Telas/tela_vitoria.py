@@ -10,6 +10,8 @@ class TelaVitoria:
 
         self.fonte_opcoes = fonte_pixel(26)
 
+        self.estatisticas = []
+
         self.cenario = CenarioNoturno()
         self.escurecer = pygame.Surface((960, 540), pygame.SRCALPHA)
         self.escurecer.fill((6, 4, 16, 110))
@@ -39,7 +41,8 @@ class TelaVitoria:
         pygame.draw.rect(tela, cor_fundo, (0, 0, largura, altura), 14)
         pygame.draw.rect(tela, cor_detalhe, (20, 20, largura - 40, altura - 40), 2)
 
-        painel = desenhar_caixa(tela, (330, 120, 600, 300))
+        altura_painel = 400 if self.estatisticas else 300
+        painel = desenhar_caixa(tela, (330, 270 - altura_painel // 2, 600, altura_painel))
         centro = painel.centerx
 
         # título
@@ -57,6 +60,15 @@ class TelaVitoria:
         # textos
         mensagem = self.fonte_texto.render("Você concluiu sua missão!", False, cor_texto)
         tela.blit(mensagem, mensagem.get_rect(center=(centro, painel.y + 144)))
+
+        for i, (nome, valor) in enumerate(self.estatisticas):
+            coluna, linha = i % 2, i // 2
+            x = centro - 250 + coluna * 270
+            y = painel.y + 178 + linha * 32
+            texto_nome = self.fonte_opcoes.render(f"{nome}:", False, cor_texto2)
+            texto_valor = self.fonte_opcoes.render(str(valor), False, cor_titulo)
+            tela.blit(texto_nome, (x, y))
+            tela.blit(texto_valor, (x + texto_nome.get_width() + 10, y))
 
         opcoes = [("R", "Jogar novamente"), ("ESC", "Sair")]
         espaco = 26

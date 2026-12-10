@@ -1,6 +1,7 @@
 # Bibliotecas Pygame para Night Watchers
 import pygame 
 import os
+import json
 from Telas.game_over import TelaMorte
 from Telas.tela_vitoria import TelaVitoria 
 from Telas.tela_tutorial import TelaTutorial
@@ -61,6 +62,7 @@ class Jogo:
         self.mostrar_fps = False
         self.rodando = True
         self.estado = "menu"
+        self.inicio_partida = pygame.time.get_ticks()
 
         # inicialização das funções
         self.fonte = pygame.font.SysFont("Arial", 36)
@@ -152,6 +154,7 @@ class Jogo:
         self.marco_zero = MarcoZero(self.tela, self.sons)
 
         self.estado = "inicio"
+        self.inicio_partida = pygame.time.get_ticks()
 
         self.catraca_bloqueada = False
         self.sala_anterior = None
@@ -163,6 +166,39 @@ class Jogo:
         self.marco_zero.cutscene.ativa = False
         self.tela_morte.pode_continuar = False
         self.estado = "marco_zero"
+
+    def preparar_estatisticas(self):
+        segundos = int((pygame.time.get_ticks() - self.inicio_partida) / 1000)
+        recorde, novo_recorde = self.atualizar_recorde(segundos)
+        luta = self.marco_zero
+        self.tela_vitoria.estatisticas = [
+            ("Tempo", f"{segundos // 60:02d}:{segundos % 60:02d}"),
+            ("Itens", f"{len(self.itens_coletados)}/{self.total_itens}"),
+            ("Golpes", luta.golpes_acertados),
+            ("Dano sofrido", luta.dano_recebido),
+            ("Bloqueios", luta.bloqueios),
+            ("Recorde", f"{recorde // 60:02d}:{recorde % 60:02d}" + (" NOVO!" if novo_recorde else "")),
+        ]
+
+    def atualizar_recorde(self, segundos):
+        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recorde.json")
+
+        melhor = None
+        try:
+            with open(caminho, encoding="utf-8") as arquivo:
+                melhor = json.load(arquivo).get("melhor_tempo")
+        except (OSError, ValueError):
+            pass
+
+        if melhor is None or segundos < melhor:
+            try:
+                with open(caminho, "w", encoding="utf-8") as arquivo:
+                    json.dump({"melhor_tempo": segundos}, arquivo)
+            except OSError:
+                pass
+            return segundos, True
+
+        return melhor, False
 
     def desenhar_prompt_interacao(self):
         if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
@@ -383,6 +419,7 @@ class Jogo:
 
                     if self.tela_introducao.finalizada:
                         self.estado = "inicio"
+                        self.inicio_partida = pygame.time.get_ticks()
 
                 elif self.estado == "menu":
                     selecao_anterior = self.tela_start.selecionada
@@ -516,6 +553,7 @@ class Jogo:
                 ):  
                     self.estado = "vitoria"
                     self.sons.tocar("vitoria")
+                    self.preparar_estatisticas()
 
             else:
                 teclas = pygame.key.get_pressed()
