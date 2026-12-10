@@ -1,4 +1,5 @@
 import pygame
+from Cutscenes.maquina_escrever import MaquinaDeEscrever
 from Telas.caixas import desenhar_caixa, fonte_pixel
 from Telas.cenario_noturno import carregar_fonte
 from Cutscenes.caixa_dialogo import carregar_retratos, desenhar_nome, desenhar_retrato, desenhar_seta, escrever_linhas
@@ -12,6 +13,8 @@ class CutSceneMarcoZero:
         self.fonte_aviso = fonte_pixel(22)
 
         self.retratos = carregar_retratos()
+        self.maquina = MaquinaDeEscrever(50)
+        self.maquina_monologo = MaquinaDeEscrever(35)
         self.cores_nomes = {
             "Levi": (120, 190, 255),
             "Flagelo Fulgurante": (255, 140, 100),
@@ -140,8 +143,11 @@ class CutSceneMarcoZero:
                 if linha:
                     linhas.append(linha)
 
+                total_linhas = len(linhas)
+                linhas = self.maquina_monologo.revelar(("monologo", self.indice), linhas)
+
                 escapamento = 42
-                y = altura // 2 - len(linhas) * escapamento // 2
+                y = altura // 2 - total_linhas * escapamento // 2
 
                 for linha in linhas:
                     texto = self.fonte_monologo.render(
@@ -175,8 +181,11 @@ class CutSceneMarcoZero:
             desenhar_nome(self.tela, caixa.x + 18, caixa.y - 24, nome.upper(), cor, self.fonte_nome)
 
             linhas = self.quebrar_texto(fala, caixa.width - 62)
-            escrever_linhas(self.tela, linhas, caixa.x + 28, caixa.y + 22, self.fonte, (250, 240, 220), 28)
-            desenhar_seta(self.tela, caixa.right - 30, caixa.bottom - 30, cor)
+            visiveis = self.maquina.revelar((id(self.dialogos), self.indice), linhas)
+            escrever_linhas(self.tela, visiveis, caixa.x + 28, caixa.y + 22, self.fonte, (250, 240, 220), 28)
+
+            if self.maquina.terminou(linhas):
+                desenhar_seta(self.tela, caixa.right - 30, caixa.bottom - 30, cor)
 
             aviso = self.fonte_aviso.render("Pressione ESPAÇO para continuar...", False, (200, 195, 215))
             fundo = aviso.get_rect(bottomright=(largura - 32, altura - 164)).inflate(16, 6)

@@ -11,6 +11,26 @@ from Cutscenes.Cut_scene_grad05 import CutsceneGrad05
 from Marco_Zero import MarcoZero
 from sons import Sons
 from Telas.caixas import desenhar_caixa, fonte_pixel
+from Telas.cenario_noturno import carregar_fonte
+
+NOMES_SALAS = {
+    "exterior_cin": "Exterior do CIn",
+    "entrada_cin": "Entrada do CIn",
+    "hall_cin": "Hall do CIn",
+    "corredor1_cin": "Corredor 1",
+    "jardim_interno": "Jardim interno",
+    "corredor2_cin": "Corredor 2",
+}
+
+SAIDAS = {
+    "exterior_cin": [(944, 270, "direita", "cracha")],
+    "entrada_cin": [(16, 270, "esquerda", None), (944, 270, "direita", None)],
+    "hall_cin": [(124, 16, "cima", None), (16, 270, "esquerda", None),
+                 (944, 270, "direita", None), (464, 524, "baixo", None)],
+    "corredor1_cin": [(16, 270, "esquerda", None), (944, 270, "direita", None)],
+    "jardim_interno": [(464, 16, "cima", None), (944, 270, "direita", None)],
+    "corredor2_cin": [(16, 270, "esquerda", None), (944, 270, "direita", "itens")],
+}
 
 class Jogo:
     def __init__(self):
@@ -48,6 +68,17 @@ class Jogo:
 
         # Funcionamento da Catraca do CIn
         self.catraca_bloqueada = False
+
+        self.sala_anterior = None
+        self.fade_ate = 0
+        self.banner_ate = 0
+        self.fonte_banner = carregar_fonte("Cinzel.ttf", 34)
+
+        self.escuridao = pygame.Surface((1920, 1080), pygame.SRCALPHA)
+        self.escuridao.fill((5, 8, 20, 175))
+        for raio in range(150, 0, -3):
+            alfa = int(175 * (raio / 150) ** 1.6)
+            pygame.draw.circle(self.escuridao, (5, 8, 20, alfa), (960, 540), raio)
 
         # coleta do crachá
         self.tem_cracha = False
@@ -104,6 +135,61 @@ class Jogo:
         self.estado = "inicio"
 
         self.catraca_bloqueada = False
+        self.sala_anterior = None
+
+    def desenhar_prompt_interacao(self):
+        if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
+            return
+        if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
+            return
+
+        jogador_rect = pygame.Rect(self.jogador.posicao.x, self.jogador.posicao.y, 32, 32)
+        if not jogador_rect.colliderect(self.smartphone.inflate(180, 140)):
+            return
+
+        texto = self.fonte_jornal.render("[E] Ler smartphone", False, (255, 215, 0))
+        caixa = texto.get_rect(midbottom=(self.smartphone.centerx, self.smartphone.top - 14)).inflate(30, 18)
+        caixa = desenhar_caixa(self.tela, caixa)
+        self.tela.blit(texto, texto.get_rect(center=caixa.center))
+
+    def desenhar_setas_saida(self):
+        pulso = abs(1 - 2 * ((pygame.time.get_ticks() % 1200) / 1200))
+        pontas = {
+            "direita": ((8, 0), (-6, -9), (-6, 9)),
+            "esquerda": ((-8, 0), (6, -9), (6, 9)),
+            "cima": ((0, -8), (-9, 6), (9, 6)),
+            "baixo": ((0, 8), (-9, -6), (9, -6)),
+        }
+
+        for x, y, direcao, condicao in SAIDAS.get(self.mapa.nome, []):
+            liberada = True
+            if condicao == "cracha":
+                liberada = self.tem_cracha
+            elif condicao == "itens":
+                liberada = len(self.itens_coletados) == self.total_itens
+
+            cor = (255, 215, 0) if liberada else (220, 60, 60)
+            seta = pygame.Surface((24, 24), pygame.SRCALPHA)
+            pontos = [(12 + dx, 12 + dy) for dx, dy in pontas[direcao]]
+            pygame.draw.polygon(seta, (*cor, int(110 + 140 * pulso)), pontos)
+            self.tela.blit(seta, seta.get_rect(center=(x, y)))
+
+    def desenhar_banner(self):
+        restante = self.banner_ate - pygame.time.get_ticks()
+        if restante <= 0:
+            return
+
+        nome = NOMES_SALAS.get(self.mapa.nome, self.mapa.nome)
+        alfa = 255 if restante > 600 else int(255 * restante / 600)
+
+        texto = self.fonte_banner.render(nome, True, (240, 230, 200))
+        sombra = self.fonte_banner.render(nome, True, (0, 0, 0))
+        texto.set_alpha(alfa)
+        sombra.set_alpha(alfa)
+
+        centro = (self.tela.get_width() // 2, 120)
+        self.tela.blit(sombra, sombra.get_rect(center=(centro[0] + 2, centro[1] + 2)))
+        self.tela.blit(texto, texto.get_rect(center=centro))
 
     def desenhar_jornal(self):
         escurecer = pygame.Surface(self.tela.get_size(), pygame.SRCALPHA)
@@ -533,6 +619,22 @@ class Jogo:
                 self.jogador.desenhar(self.tela)
                 self.mapa.desenhar_frente(self.tela)
 
+                if self.mapa.nome in ("exterior_cin", "entrada_cin"):
+                    centro_levi = (round(self.jogador.posicao.x) + 16, round(self.jogador.posicao.y) + 8)
+                    self.tela.blit(self.escuridao, (centro_levi[0] - 960, centro_levi[1] - 540))
+
+                if self.mapa.nome != self.sala_anterior:
+                    self.sala_anterior = self.mapa.nome
+                    self.fade_ate = pygame.time.get_ticks() + 350
+                    self.banner_ate = pygame.time.get_ticks() + 2200
+
+                restante = self.fade_ate - pygame.time.get_ticks()
+                if restante > 0:
+                    escuro = pygame.Surface(self.tela.get_size())
+                    escuro.fill((0, 0, 0))
+                    escuro.set_alpha(int(255 * restante / 350))
+                    self.tela.blit(escuro, (0, 0))
+
                 # contador de itens coletados
                 deslocamento_hud = 0
 
@@ -592,20 +694,19 @@ class Jogo:
                 # Mensagem de bloqueio se o jogador tentar entrar no grad05 sem coletar todos os itens
                 if self.mapa.nome == "corredor2_cin" and len(self.itens_coletados) < self.total_itens:
 
-                    pygame.draw.rect(
-                        self.tela,
-                        (30, 30, 40),
-                        (180, 465, 600, 45),
-                        border_radius=10
-                    )
-
                     # Renderização do aviso de bloqueio
                     aviso = self.fonte_jornal.render(
-                        "Você precisa coletar todos os itens antes de prosseguir!", True, (255, 0, 0)
+                        "Você precisa coletar todos os itens antes de prosseguir!", False, (255, 110, 100)
                     )
 
-                    self.tela.blit(aviso, aviso.get_rect(center=(480, 487)))
+                    caixa = aviso.get_rect(center=(480, 487)).inflate(48, 24)
+                    caixa = desenhar_caixa(self.tela, caixa, (220, 70, 60))
+                    self.tela.blit(aviso, aviso.get_rect(center=caixa.center))
 
+
+                self.desenhar_setas_saida()
+                self.desenhar_prompt_interacao()
+                self.desenhar_banner()
 
                 # textos do jornal
                 if pygame.time.get_ticks() < self.mostrar_jornal_ate:

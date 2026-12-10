@@ -3,6 +3,7 @@ import os
 import random
 import pygame
 from mapa import carregar_fundo
+from Cutscenes.maquina_escrever import MaquinaDeEscrever
 from Telas.caixas import DOURADO, desenhar_caixa, fonte_pixel
 from Cutscenes.caixa_dialogo import (
     PASTA_PERSONAGENS, carregar_imagem, carregar_retratos, desenhar_nome, desenhar_retrato,
@@ -116,6 +117,7 @@ class CutsceneGrad05:
         self.fonte_avanco = fonte_pixel(22)
 
         self.retratos = carregar_retratos()
+        self.maquina = MaquinaDeEscrever(55)
 
         self.cores_seta = {
             "LEVI": (150, 200, 255),
@@ -781,8 +783,11 @@ class CutsceneGrad05:
             cor_texto = (250, 240, 220)
 
         linhas = quebrar_linhas(texto_atual, self.fonte, caixa.right - x_texto - 34)
-        escrever_linhas(tela, linhas, x_texto, caixa.y + 22, self.fonte, cor_texto, 28)
-        desenhar_seta(tela, caixa.right - 30, caixa.bottom - 30, cor_nome)
+        visiveis = self.maquina.revelar(self.indice, linhas)
+        escrever_linhas(tela, visiveis, x_texto, caixa.y + 22, self.fonte, cor_texto, 28)
+
+        if self.maquina.terminou(linhas):
+            desenhar_seta(tela, caixa.right - 30, caixa.bottom - 30, cor_nome)
 
         # Avanço da cutscene
         texto_avanco = self.fonte_avanco.render("APERTE A TECLA ESPAÇO PARA PROSSEGUIR", False, (200, 195, 215))
