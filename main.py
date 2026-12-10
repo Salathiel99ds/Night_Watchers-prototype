@@ -53,7 +53,7 @@ LIGACOES_MINIMAPA = [
 class Jogo:
     def __init__(self):
         pygame.init()
-        self.tela = pygame.display.set_mode((960,540))
+        self.tela = pygame.display.set_mode((960,540), pygame.SCALED)
         pygame.display.set_caption("Night Watchers")
 
 
@@ -227,7 +227,7 @@ class Jogo:
 
     def alternar_tela_cheia(self):
         self.tela_cheia = not self.tela_cheia
-        tentativas = [pygame.FULLSCREEN | pygame.SCALED] if self.tela_cheia else [0]
+        tentativas = [pygame.FULLSCREEN | pygame.SCALED] if self.tela_cheia else [pygame.SCALED]
 
         for flags in tentativas:
             try:
