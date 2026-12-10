@@ -8,6 +8,9 @@ class Sons:
             pygame.mixer.init()
         # Caminho da pasta dos sons
         pasta = os.path.join(os.path.dirname(__file__), "assets", "sons")
+        self.pasta = pasta
+        self.musica_atual = None
+        self.volume_musica = 0.35
         # Carregamento dos efeitos sonoros
         self.sons = {
             "cracha": pygame.mixer.Sound(os.path.join(pasta, "cracha.wav")),
@@ -55,3 +58,20 @@ class Sons:
     def parar(self, nome):
         if nome in self.sons:
             self.sons[nome].stop()
+
+    def tocar_musica(self, nome):
+        if nome == self.musica_atual:
+            return
+        self.musica_atual = nome
+
+        if nome is None:
+            pygame.mixer.music.fadeout(800)
+            return
+
+        caminho = os.path.join(self.pasta, f"musica_{nome}.ogg")
+        try:
+            pygame.mixer.music.load(caminho)
+            pygame.mixer.music.set_volume(self.volume_musica)
+            pygame.mixer.music.play(-1, fade_ms=1000)
+        except pygame.error:
+            pass

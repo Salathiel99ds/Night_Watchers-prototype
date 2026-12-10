@@ -202,6 +202,17 @@ class Jogo:
 
         return melhor, False
 
+    def musica_do_estado(self):
+        if self.estado in ("menu", "tutorial", "introducao", "inicio"):
+            return "exploracao"
+        if self.estado == "marco_zero":
+            if self.marco_zero.monologo_iniciado:
+                return None
+            return "chefe"
+        if self.estado == "pausa":
+            return self.sons.musica_atual
+        return None
+
     def desenhar_prompt_interacao(self):
         if self.mapa.nome != "jardim_interno" or self.smartphone_lido:
             return
@@ -858,6 +869,8 @@ class Jogo:
                 if pygame.time.get_ticks() < self.mostrar_smartphone_ate:
 
                     self.desenhar_smartphone()
+
+            self.sons.tocar_musica(self.musica_do_estado())
 
             pygame.display.flip()
 
